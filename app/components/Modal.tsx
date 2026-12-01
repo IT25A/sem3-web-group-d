@@ -39,7 +39,7 @@ export default function Modal({ isOpen, onCloseAction, title, children }: ModalP
                     )}
                     <button
                         onClick={onCloseAction}
-                        className="ml-auto p-1 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                        className="btn-close"
                         aria-label="Close modal"
                     >
                         <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">

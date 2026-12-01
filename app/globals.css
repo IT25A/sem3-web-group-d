@@ -37,14 +37,66 @@ body {
   @apply text-gray-500 dark:text-gray-400 mb-4;
 }
 .btn-sidebar {
-  @apply px-3 py-2 rounded-2xl border border-solid border-black/8 transition-colors hover:border-transparent hover:bg-blue-950/4 dark:border-white/[.145] dark:hover:bg-blue-900 cursor-pointer
-  flex items-center gap-4;
-  transition: 0.25s;
+  @apply px-3 py-2 rounded-2xl cursor-pointer flex items-center gap-4;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out, transform 150ms ease-out;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @apply bg-zinc-100 dark:bg-gray-700;
+      transform: translateX(0.25rem);
+    }
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
 
   &.btn-sidebar-footer {
     @apply flex-1 justify-center;
+    &:hover {
+      transform: translateX(0);
+    }
   }
+}
+
+.btn-sidebar-active {
+  @apply bg-blue-100 dark:bg-blue-900/60;
+}
+.btn-close {
+  @apply ml-auto p-1 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors cursor-pointer;
 }
 .icon {
   @apply w-5 h-5 text-black dark:text-white;
+}
+
+input:focus {
+  caret-color: rgb(79 70 229);
+}
+
+::selection {
+  background-color: rgb(238 242 255);
+  color: rgb(55 48 163);
+}
+
+@media (prefers-color-scheme: dark) {
+  ::selection {
+    background-color: rgb(49 46 129 / 0.6);
+    color: rgb(199 210 254);
+  }
+}
+
+@keyframes navItemIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-nav-item {
+  opacity: 0;
+  animation: navItemIn 220ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
