@@ -1,20 +1,122 @@
 @import "tailwindcss";
 
+/* ─── Design tokens ──────────────────────────────────────────────────────────
+   Semantic CSS variables for the RepLog colour system.
+   Light values are defined here; dark overrides live in the dark block below.
+
+   Brand (indigo):
+     --color-brand            primary action fill
+     --color-brand-hover      hovered primary fill
+     --color-brand-muted      tinted surface / selected state
+     --color-brand-text       brand-coloured foreground on neutral ground
+     --color-brand-border     brand-coloured border / underline indicator
+
+   Surface (structural layers, lightest → deepest):
+     --color-surface-page     overall page background  (zinc-50 / gray-900)
+     --color-surface-raised   card / panel / sidebar   (white  / gray-800)
+     --color-surface-sunken   input / row hover tint   (gray-50 / gray-700)
+     --color-surface-overlay  modal scrim background   (black at opacity)
+
+   Border:
+     --color-border           default border           (gray-200 / gray-700)
+     --color-border-subtle    hairline divider          (gray-100 / gray-700)
+
+   Text:
+     --color-text-primary     headings / body          (gray-900 / white)
+     --color-text-secondary   labels / metadata        (gray-700 / gray-300)
+     --color-text-muted       placeholders / captions  (gray-500 / gray-400)
+     --color-text-faint       empty-state dashes       (gray-300 / gray-600)
+
+   Focus ring:
+     --color-ring             indigo-500 (same light/dark)
+   ─────────────────────────────────────────────────────────────────────────── */
+
 :root {
+  /* legacy aliases kept for backward compatibility */
   --background: #ffffff;
   --foreground: #171717;
+
+  /* brand */
+  --color-brand:        #4f46e5; /* indigo-600 */
+  --color-brand-hover:  #4338ca; /* indigo-700 */
+  --color-brand-muted:  #e0e7ff; /* indigo-100 */
+  --color-brand-text:   #4f46e5; /* indigo-600 */
+  --color-brand-border: #4f46e5; /* indigo-600 */
+
+  /* surface */
+  --color-surface-page:    #fafafa; /* zinc-50  */
+  --color-surface-raised:  #ffffff; /* white    */
+  --color-surface-sunken:  #f9fafb; /* gray-50  */
+  --color-surface-overlay: rgb(0 0 0 / 0.5);
+
+  /* border */
+  --color-border:        #e5e7eb; /* gray-200 */
+  --color-border-subtle: #f3f4f6; /* gray-100 */
+
+  /* text */
+  --color-text-primary:   #111827; /* gray-900 */
+  --color-text-secondary: #374151; /* gray-700 */
+  --color-text-muted:     #6b7280; /* gray-500 */
+  --color-text-faint:     #d1d5db; /* gray-300 */
+
+  /* focus ring */
+  --color-ring: #6366f1; /* indigo-500 */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* legacy aliases */
+    --background: #0a0a0a;
+    --foreground: #ededed;
+
+    /* brand */
+    --color-brand:        #4f46e5; /* indigo-700 */
+    --color-brand-hover:  #372aac; /* indigo-800 */
+    --color-brand-muted:  rgba(99 102 241 / 0.15); /* indigo-900/60 approx */
+    --color-brand-text:   #818cf8; /* indigo-400 */
+    --color-brand-border: #818cf8; /* indigo-400 */
+
+    /* surface */
+    --color-surface-page:    #111827; /* gray-900  */
+    --color-surface-raised:  #1f2937; /* gray-800  */
+    --color-surface-sunken:  #374151; /* gray-700  */
+    --color-surface-overlay: rgb(0 0 0 / 0.7);
+
+    /* border */
+    --color-border:        #374151; /* gray-700 */
+    --color-border-subtle: #374151; /* gray-700 */
+
+    /* text */
+    --color-text-primary:   #ffffff;
+    --color-text-secondary: #d1d5db; /* gray-300 */
+    --color-text-muted:     #9ca3af; /* gray-400 */
+    --color-text-faint:     #4b5563; /* gray-600 */
+
+    /* focus ring (unchanged) */
+    --color-ring: #6366f1;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* expose tokens to Tailwind's --color-* namespace */
+  --color-brand:              var(--color-brand);
+  --color-brand-hover:        var(--color-brand-hover);
+  --color-brand-muted:        var(--color-brand-muted);
+  --color-brand-text:         var(--color-brand-text);
+  --color-brand-border:       var(--color-brand-border);
+  --color-surface-page:       var(--color-surface-page);
+  --color-surface-raised:     var(--color-surface-raised);
+  --color-surface-sunken:     var(--color-surface-sunken);
+  --color-border:             var(--color-border);
+  --color-border-subtle:      var(--color-border-subtle);
+  --color-text-primary:       var(--color-text-primary);
+  --color-text-secondary:     var(--color-text-secondary);
+  --color-text-muted:         var(--color-text-muted);
+  --color-text-faint:         var(--color-text-faint);
+  --color-ring:               var(--color-ring);
 }
 
 body {
@@ -23,26 +125,143 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-.page {
-  @apply flex flex-col flex-1 bg-zinc-50 font-sans dark:bg-gray-900 md:flex-row;
-}
-.page-content {
-  @apply flex flex-1 w-full flex-col items-start py-14 px-8 bg-white dark:bg-gray-900 md:ml-64 md:px-16 md:max-w-none overflow-y-auto;
+/* ─── Button system ──────────────────────────────────────────────────────────
+   Usage:
+     <button class="btn btn-primary">Save</button>
+     <button class="btn btn-secondary">Cancel</button>
+     <button class="btn btn-ghost">Clear all</button>
+     <button class="btn btn-destructive">Delete</button>
+     <button class="btn btn-icon" aria-label="…"><Icon /></button>
+     Size modifiers: btn-sm  btn-lg  (default = md)
+     Width: add w-full for a full-width primary action
+     State: disabled attribute is styled automatically
+   ─────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2
+    rounded-lg text-sm font-medium
+    px-4 py-2.5
+    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2
+    cursor-pointer select-none
+    disabled:opacity-50 disabled:pointer-events-none;
+    --tw-ring-color: var(--color-ring);
+    transition: 0.25s;
+    &:hover {
+      transform: scale(0.97);
+    }
+  }
+
+  /* Primary — brand fill */
+  .btn-primary {
+    background: var(--color-brand);
+    color: #fff;
+    &:hover  {
+      background: var(--color-brand-hover);
+    }
+    &:active { opacity: 0.9; }
+  }
+
+  /* Secondary — bordered, surface fill */
+  .btn-secondary {
+    background: var(--color-surface-raised);
+    color: var(--color-text-secondary);
+    border: 1px solid var(--color-border);
+    &:hover {
+      background: var(--color-surface-sunken);
+      border-color: var(--color-text-faint);
+    }
+    &:active { opacity: 0.8; }
+  }
+
+  /* Ghost — no border, subtle hover */
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-text-muted);
+    &:hover {
+      background: var(--color-surface-sunken);
+      color: var(--color-text-primary);
+    }
+    &:active { opacity: 0.8; }
+  }
+
+  /* Ghost-indigo — text-only link-style action */
+  .btn-ghost-indigo {
+    background: transparent;
+    color: var(--color-brand-text);
+    padding-inline: 0;
+    padding-block: 0;
+    height: auto;
+    border-radius: 0;
+    &:hover { text-decoration: underline; }
+  }
+
+  /* Destructive — red fill */
+  .btn-destructive {
+    @apply bg-red-600 text-white
+    hover:bg-red-700
+    dark:bg-red-500 dark:hover:bg-red-600;
+  }
+
+  /* Icon — square, bordered, for icon-only actions */
+  .btn-icon {
+    background: transparent;
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+    padding: 0.5rem;
+    &:hover {
+      background: var(--color-surface-sunken);
+      border-color: var(--color-text-faint);
+    }
+    &:active { opacity: 0.8; }
+  }
+
+  /* ── Size modifiers ─────────────────────────────────────────────────────── */
+  .btn-sm {
+    @apply text-xs px-3 py-1.5 gap-1.5;
+  }
+  .btn-md {
+    @apply text-xs px-3.5 py-2 gap-2;
+  }
+  .btn-lg {
+    @apply text-base px-6 py-3 gap-2.5;
+  }
 }
 
+input:focus {
+  caret-color: var(--color-ring);
+}
+
+::selection {
+  background-color: var(--color-brand-muted);
+  color: var(--color-brand-text);
+}
+
+/* ─── Page ──────────────────────────────────────────────────────────── */
+.page {
+  @apply flex flex-col flex-1 font-sans md:flex-row;
+  background: var(--color-surface-page);
+}
+.page-content {
+  @apply flex flex-1 w-full flex-col items-start py-14 px-8 md:ml-64 md:px-16 md:max-w-none overflow-y-auto;
+  background: var(--color-surface-page);
+}
 .page-title {
-  @apply text-2xl font-semibold text-gray-900 dark:text-white mb-4;
+  @apply text-2xl font-semibold mb-4;
+  color: var(--color-text-primary);
 }
 .page-subtitle {
-  @apply text-gray-500 dark:text-gray-400 mb-4;
+  @apply  mb-4;
+  color: var(--color-text-muted);
 }
+
+/* ─── Sidebar ──────────────────────────────────────────────────────────── */
 .btn-sidebar {
   @apply px-3 py-2 rounded-2xl cursor-pointer flex items-center gap-4;
   transition: background-color 150ms ease-out, border-color 150ms ease-out, transform 150ms ease-out;
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      @apply bg-zinc-100 dark:bg-gray-700;
+      background: var(--color-surface-sunken);
       transform: translateX(0.25rem);
     }
   }
@@ -60,31 +279,68 @@ body {
 }
 
 .btn-sidebar-active {
-  @apply bg-blue-100 dark:bg-blue-900/60;
-}
-.btn-close {
-  @apply ml-auto p-1 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors cursor-pointer;
-}
-.icon {
-  @apply w-5 h-5 text-black dark:text-white;
-}
-
-input:focus {
-  caret-color: rgb(79 70 229);
-}
-
-::selection {
-  background-color: rgb(238 242 255);
-  color: rgb(55 48 163);
-}
-
-@media (prefers-color-scheme: dark) {
-  ::selection {
-    background-color: rgb(49 46 129 / 0.6);
-    color: rgb(199 210 254);
+  background: var(--color-brand);
+  &:hover{
+    background: var(--color-brand-hover);
   }
 }
+.btn-close {
+  @apply ml-auto p-1 rounded-lg transition-colors cursor-pointer;
+  color: var(--color-text-muted);
 
+  &:hover {
+    background: var(--color-surface-sunken);
+  }
+}
+.icon {
+  @apply w-5 h-5;
+  color: var(--color-text-primary);
+}
+
+/* ─── Week page ──────────────────────────────────────────────────────────── */
+.week-day-card {
+  border-color: var(--color-border);
+  background: var(--color-surface-raised);
+}
+.week-day-card-today {
+  border-color: var(--color-brand-border);
+  background: var(--color-brand-muted);
+}
+.week-day-header-divider {
+  border-color: var(--color-border-subtle);
+}
+.week-day-header-divider-today {
+  border-color: var(--color-brand-border);
+  opacity: 0.4;
+}
+.week-day-label,
+.week-day-empty {
+  color: var(--color-text-faint);
+}
+.week-day-label-today {
+  color: var(--color-brand-text);
+}
+.week-legend-label,
+.week-summary-label{
+  color: var(--color-text-muted);
+}
+.week-summary-card {
+  border-color: var(--color-border);
+  background: var(--color-surface-raised);
+}
+.week-summary-value {
+  color: var(--color-text-primary);
+}
+.week-event-strength {
+  @apply bg-cyan-50 border-cyan-200 text-cyan-700
+         dark:bg-cyan-900/30 dark:border-cyan-700 dark:text-cyan-300;
+}
+.week-event-cardio {
+  @apply bg-emerald-50 border-emerald-200 text-emerald-700
+         dark:bg-emerald-900/30 dark:border-emerald-700 dark:text-emerald-300;
+}
+
+/* ─── Animations ──────────────────────────────────────────────────────────── */
 @keyframes navItemIn {
   from {
     opacity: 0;
