@@ -109,3 +109,26 @@ export function CogIcon(props: IconProps) {
         </svg>
     );
 }
+export function TrashIcon(props: IconProps) {
+    return (
+        <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
+            <path d="M17 6V4c0-1.1-.9-2-2-2H9c-1.1 0-2 .9-2 2v2H2v2h2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8h2V6zM9 4h6v2H9zM6 20V8h12v12z" />
+            <path d="M9 10h2v8H9zm4 0h2v8h-2z" />
+        </svg>
+    );
+}
+export function EditIcon(props: IconProps) {
+    return (
+        <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
+            <path d="M5 21h14c1.1 0 2-.9 2-2v-7h-2v7H5V5h7V3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2" />
+            <path d="M7 13v3c0 .55.45 1 1 1h3c.27 0 .52-.11.71-.29l9-9a.996.996 0 0 0 0-1.41l-3-3a.996.996 0 0 0-1.41 0l-9.01 8.99A1 1 0 0 0 7 13m10-7.59L18.59 7 17.5 8.09 15.91 6.5zm-8 8 5.5-5.5 1.59 1.59-5.5 5.5H9z" />
+        </svg>
+    );
+}
+export function CheckmarkIcon(props: IconProps) {
+    return (
+        <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
+            <path d="M10.13 14.58 6.47 10.8l-1.44 1.39 4.36 4.5a1 1 0 0 0 .71.3h.01c.26 0 .51-.1.7-.29l8.14-8-1.4-1.43-7.42 7.29Z"></path>
+        </svg>
+    );
+}

@@ -2,6 +2,7 @@
 
 import { startTransition, useEffect, useState } from "react";
 import Sidebar from "../../components/Sidebar";
+import SummaryCards from "../../components/SummaryCards";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 
@@ -57,6 +58,7 @@ export default function YourWeekPage() {
               <h1 className="page-title mb-0">Your Week</h1>
               <p className="page-subtitle mb-0">Plan and review your weekly training schedule.</p>
             </div>
+            <button className="btn btn-primary shrink-0">Add workout</button>
           </div>
 
           {/* Legend + Add workout */}
@@ -73,7 +75,6 @@ export default function YourWeekPage() {
                 </div>
               ))}
             </div>
-            <button className="btn btn-primary shrink-0">Add workout</button>
           </div>
 
           {/* Calendar grid */}
@@ -121,17 +122,12 @@ export default function YourWeekPage() {
           </div>
 
           {/* Week summary cards */}
-          <div className="mt-6 grid grid-cols-3 gap-3">
-            {[
+          <div className="mt-6">
+            <SummaryCards cards={[
               { label: "Workouts", value: totalWorkouts },
               { label: "Rest days", value: days.filter((d) => d.events.length === 0).length },
               { label: "Active days", value: days.filter((d) => d.events.length > 0).length },
-            ].map(({ label, value }) => (
-              <div key={label} className="week-summary-card flex flex-col justify-between px-4 py-3 rounded-xl border">
-                <span className="week-summary-label text-xs">{label}</span>
-                <span className="week-summary-value text-lg font-semibold">{value}</span>
-              </div>
-            ))}
+            ]} />
           </div>
         </div>
       </main>
