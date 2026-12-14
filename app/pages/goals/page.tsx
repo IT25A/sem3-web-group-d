@@ -5,6 +5,7 @@ import Sidebar from "../../components/Sidebar";
 import Modal from "../../components/Modal";
 import SummaryCards from "../../components/SummaryCards";
 import { TrashIcon, EditIcon, CheckmarkIcon } from "../../components/icons";
+import ProgressSlider from "../../components/ProgressSlider";
 
 type GoalCategory = "strength" | "cardio" | "body" | "habit";
 type GoalStatus = "active" | "completed";
@@ -91,6 +92,20 @@ export default function GoalsPage() {
     const totalGoals = goals.length;
     const completedGoals = goals.filter((g) => g.status === "completed").length;
     const activeGoals = goals.filter((g) => g.status === "active").length;
+
+    async function updateCurrentValue(goal: Goal, newValue: number) {
+        await fetch(`/api/goals/${goal.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ currentValue: newValue }),
+        });
+    }
+
+    function updateLocalValue(goal: Goal, newValue: number) {
+        setGoals((prev) =>
+            prev.map((g) => (g.id === goal.id ? { ...g, currentValue: newValue } : g))
+        );
+    }
 
     async function markComplete(goal: Goal) {
         const res = await fetch(`/api/goals/${goal.id}`, {
@@ -236,14 +251,15 @@ export default function GoalsPage() {
                                             </span>
                                         </div>
 
-                                        {/* Progress bar */}
+                                        {/* Progress slider */}
                                         <div>
-                                            <div className="goal-progress-bar w-full h-1.5 rounded-full overflow-hidden">
-                                                <div
-                                                    className="goal-progress-fill h-full rounded-full transition-all duration-500"
-                                                    style={{ width: `${pct}%` }}
-                                                />
-                                            </div>
+                                            <ProgressSlider
+                                                value={goal.currentValue}
+                                                max={goal.targetValue}
+                                                disabled={isComplete}
+                                                onChangeAction={(v) => updateLocalValue(goal, v)}
+                                                onCommitAction={(v) => updateCurrentValue(goal, v)}
+                                            />
                                             <div className="flex items-center justify-between mt-1.5">
                                                 <span
                                                     className="text-xs"
@@ -299,9 +315,8 @@ export default function GoalsPage() {
                                                 </button>
                                                 <button
                                                     onClick={() => deleteGoal(goal.id)}
-                                                    className="btn btn-icon btn-sm"
+                                                    className="btn btn-icon btn-sm btn-destructive"
                                                     aria-label="Delete goal"
-                                                    style={{ color: "var(--color-text-muted)" }}
                                                 >
                                                     <TrashIcon className="icon" />
                                                 </button>
@@ -323,7 +338,7 @@ export default function GoalsPage() {
                     onSubmit={handleAddGoal}
                     onCancel={() => { setAddModalOpen(false); setForm(EMPTY_FORM); }}
                     submitting={submitting}
-                    submitLabel="Add goal"
+                    submitLabel="Add"
                 />
             </Modal>
 
@@ -335,7 +350,7 @@ export default function GoalsPage() {
                     onSubmit={handleEditGoal}
                     onCancel={closeEdit}
                     submitting={submitting}
-                    submitLabel="Save changes"
+                    submitLabel="Save"
                 />
             </Modal>
         </div>

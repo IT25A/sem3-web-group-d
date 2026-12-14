@@ -58,6 +58,7 @@
   --color-text-secondary: #374151; /* gray-700 */
   --color-text-muted:     #6b7280; /* gray-500 */
   --color-text-faint:     #d1d5db; /* gray-300 */
+  --color-text-destructive: #ff0000;
 
   /* focus ring */
   --color-ring: #6366f1; /* indigo-500 */
@@ -116,6 +117,7 @@
   --color-text-secondary:     var(--color-text-secondary);
   --color-text-muted:         var(--color-text-muted);
   --color-text-faint:         var(--color-text-faint);
+  --color-text-destructive:   var(--color-text-destructive);
   --color-ring:               var(--color-ring);
 }
 
@@ -144,7 +146,7 @@ body {
     cursor-pointer select-none
     disabled:opacity-50 disabled:pointer-events-none;
     outline: none;
-    transition: transform 0.25s, opacity 0.25s;
+    transition: 0.25s ease;
     &:hover {
       transform: scale(0.97);
     }
@@ -157,6 +159,7 @@ body {
   .btn-primary {
     background: var(--color-brand);
     color: #fff;
+    border: 1px solid transparent;
     &:hover  {
       background: var(--color-brand-hover);
     }
@@ -197,22 +200,19 @@ body {
     &:hover { text-decoration: underline; }
   }
 
-  /* Destructive — red fill */
-  .btn-destructive {
-    @apply bg-red-600 text-white
-    hover:bg-red-700
-    dark:bg-red-500 dark:hover:bg-red-600;
-  }
-
   /* Icon — square, bordered, for icon-only actions */
   .btn-icon {
     background: transparent;
-    color: var(--color-text-muted);
+    color: var(--color-text-primary);
     border: 1px solid var(--color-border);
     padding: 0.5rem;
+    transition: 0.25s;
     &:hover {
       background: var(--color-surface-sunken);
       border-color: var(--color-text-faint);
+    }
+    &.btn-destructive:hover {
+      color: var(--color-text-destructive);
     }
     &:active { opacity: 0.8; }
   }
@@ -229,8 +229,9 @@ body {
   }
 }
 
-input:focus {
-  caret-color: var(--color-ring);
+.icon {
+  @apply w-5 h-5;
+  color: inherit;
 }
 
 /* ─── Form inputs ────────────────────────────────────────────────────────────
@@ -248,6 +249,9 @@ input:focus {
       color: var(--color-text-faint);
     }
   }
+}
+input:focus {
+  caret-color: var(--color-ring);
 }
 
 ::selection {
@@ -313,10 +317,6 @@ input:focus {
   &:hover {
     background: var(--color-surface-sunken);
   }
-}
-.icon {
-  @apply w-5 h-5;
-  color: var(--color-text-primary);
 }
 
 /* ─── Week page ──────────────────────────────────────────────────────────── */
@@ -388,11 +388,42 @@ input:focus {
   @apply bg-sky-50 border-sky-200 text-sky-700
          dark:bg-sky-900/30 dark:border-sky-700 dark:text-sky-300;
 }
-.goal-progress-bar {
+
+/* ─── Progress slider ────────────────────────────────────────────────────────
+   Interactive drag-to-update slider used on goal cards.
+   ─────────────────────────────────────────────────────────────────────────── */
+.progress-slider-track {
+  @apply relative w-full rounded-full cursor-pointer touch-none outline-none;
+  height: 6px;
   background: var(--color-border);
+
+  &:focus-visible {
+    box-shadow: 0 0 0 3px var(--color-ring);
+  }
+
+  &:hover .progress-slider-thumb:not(.progress-slider-thumb-active) {
+    transform: scale(1.2);
+  }
 }
-.goal-progress-fill {
+.progress-slider-fill {
+  @apply absolute left-0 rounded-full pointer-events-none;
+  inset-block: 0;
   background: var(--color-brand);
+  transition: width 0.08s linear;
+}
+.progress-slider-thumb {
+  @apply absolute top-1/2 rounded-full pointer-events-none;
+  width: 14px;
+  height: 14px;
+  background: var(--color-brand);
+  border: 2px solid var(--color-surface-raised);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+  translate: -50% -50%;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.progress-slider-thumb-active {
+  transform: scale(1.5);
+  box-shadow: 0 0 0 4px var(--color-brand-muted);
 }
 
 /* ─── Animations ──────────────────────────────────────────────────────────── */
