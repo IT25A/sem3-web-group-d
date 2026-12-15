@@ -74,8 +74,10 @@ function useToggleSet() {
 export default function ExercisesPage() {
     const [exercises, setExercises] = useState<Exercise[]>([]);
     const [loading, setLoading] = useState(true);
+    const [favorites, setFavorites] = useState<Set<string>>(new Set());
     const [search, setSearch] = useState("");
     const [filterOpen, setFilterOpen] = useState(false);
+    const [showFavOnly, setShowFavOnly] = useState(false);
     const [bodyParts, toggleBodyPart, clearBodyParts] = useToggleSet();
     const [difficulties, toggleDifficulty, clearDifficulties] = useToggleSet();
     const [categories, toggleCategory, clearCategories] = useToggleSet();
@@ -88,9 +90,27 @@ export default function ExercisesPage() {
                 setExercises(data);
                 setLoading(false);
             });
+        fetch('/api/favorites')
+            .then((res) => res.json())
+            .then((ids: string[]) => setFavorites(new Set(ids)));
     }, []);
 
+    async function toggleFavorite(exerciseId: string) {
+        const isFav = favorites.has(exerciseId);
+        setFavorites(prev => {
+            const next = new Set(prev);
+            if (isFav) next.delete(exerciseId); else next.add(exerciseId);
+            return next;
+        });
+        await fetch('/api/favorites', {
+            method: isFav ? 'DELETE' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ exerciseId }),
+        });
+    }
+
     const filtered = exercises.filter((ex) => {
+        if (showFavOnly && !favorites.has(ex.id)) return false;
         if (search && !ex.name.toLowerCase().includes(search.toLowerCase())) return false;
         if (bodyParts.size > 0 && !bodyParts.has(ex.bodyPart)) return false;
         if (difficulties.size > 0 && !difficulties.has(ex.difficulty)) return false;
@@ -145,6 +165,13 @@ export default function ExercisesPage() {
                     >
                         <FilterIcon className="icon" />
                     </button>
+                    <button
+                        onClick={() => setShowFavOnly(prev => !prev)}
+                        aria-label="Show favourites only"
+                        className={`btn btn-md ${showFavOnly ? "btn-primary" : "btn-secondary"}`}
+                    >
+                        ★
+                    </button>
                 </div>
 
                 {loading ? (
@@ -171,6 +198,13 @@ export default function ExercisesPage() {
                                             <span className={`text-xs px-2 py-0.5 rounded-full font-medium capitalize ${DIFFICULTY_COLORS[ex.difficulty] ?? ""}`}>
                                                 {ex.difficulty}
                                             </span>
+                                            <button
+                                                onClick={() => toggleFavorite(ex.id)}
+                                                aria-label={favorites.has(ex.id) ? "Remove from favorites" : "Save to favorites"}
+                                                className="btn btn-icon btn-sm ml-2"
+                                            >
+                                                {favorites.has(ex.id) ? '★' : '☆'}
+                                            </button>
                                         </div>
                                     </div>
                                 ))

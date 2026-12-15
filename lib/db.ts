@@ -31,4 +31,13 @@ db.exec(`
     )
 `);
 
+db.exec(`
+CREATE TABLE IF NOT EXISTS favorite_exercises (
+    userId     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    exerciseId TEXT    NOT NULL,
+    PRIMARY KEY (userId, exerciseId)
+)
+`);
+
+
 export default db;
