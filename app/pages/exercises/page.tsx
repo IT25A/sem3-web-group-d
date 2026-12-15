@@ -113,7 +113,7 @@ export default function ExercisesPage() {
                                 clearCategories();
                                 clearEquipment();
                             }}
-                            className="text-sm text-indigo-600 dark:text-indigo-400 hover:underline"
+                            className="btn btn-ghost-indigo text-sm"
                         >
                             Clear all
                         </button>
@@ -141,11 +141,7 @@ export default function ExercisesPage() {
                     <button
                         onClick={() => setFilterOpen((o) => !o)}
                         aria-label="Toggle filters"
-                        className={`flex items-center justify-center rounded-lg border p-2 transition-colors ${
-                            hasFilters
-                                ? "bg-indigo-600 border-indigo-600 text-white hover:bg-indigo-700 hover:border-indigo-700"
-                                : "border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
-                        }`}
+                        className={`btn btn-md ${hasFilters ? "btn-primary" : "btn-secondary"}`}
                     >
                         <FilterIcon className="icon" />
                     </button>
