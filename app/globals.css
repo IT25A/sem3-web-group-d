@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@variant dark (&:where(.dark, .dark *));
 
 /* ─── Design tokens ──────────────────────────────────────────────────────────
    Semantic CSS variables for the RepLog colour system.
@@ -64,8 +65,7 @@
   --color-ring: #6366f1; /* indigo-500 */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+.dark {
     /* legacy aliases */
     --background: #0a0a0a;
     --foreground: #ededed;
@@ -95,7 +95,6 @@
 
     /* focus ring (unchanged) */
     --color-ring: #6366f1;
-  }
 }
 
 @theme inline {
@@ -280,6 +279,50 @@ input:focus {
 }
 
 /* ─── Sidebar ──────────────────────────────────────────────────────────── */
+.sidebar-menu-btn {
+  @apply fixed top-4 left-4 z-30 flex flex-col gap-1.5 p-2 rounded-md shadow md:hidden cursor-pointer;
+  background: var(--color-surface-raised);
+}
+.sidebar-menu-bar {
+  @apply block h-0.5 w-5;
+  background: var(--color-text-primary);
+  transition: transform 200ms ease, opacity 200ms ease;
+}
+.sidebar-menu-bar-open-top    { transform: translateY(8px) rotate(45deg); }
+.sidebar-menu-bar-open-mid    { opacity: 0; }
+.sidebar-menu-bar-open-bottom { transform: translateY(-8px) rotate(-45deg); }
+
+.sidebar-overlay {
+  @apply fixed inset-0 z-20 md:hidden;
+  background: var(--color-surface-overlay);
+  transition: opacity 300ms ease;
+}
+.sidebar-overlay-open   { opacity: 1; pointer-events: auto; }
+.sidebar-overlay-closed { opacity: 0; pointer-events: none; }
+
+.sidebar {
+  @apply fixed top-0 left-0 h-full w-64 shadow-lg z-20 flex flex-col;
+  background: var(--color-surface-raised);
+  transition: transform 280ms cubic-bezier(0.32, 0.72, 0, 1);
+
+  @media (max-width: 767px) {
+    &.sidebar-closed { transform: translateX(-100%); }
+    &.sidebar-open   { transform: translateX(0); }
+  }
+}
+
+.sidebar-header {
+  @apply flex justify-center p-4 border-b;
+  border-color: var(--color-border);
+}
+.sidebar-title {
+  @apply py-4 text-2xl font-semibold;
+  color: var(--color-text-primary);
+}
+.sidebar-nav   { @apply flex flex-col justify-between p-4 flex-1; }
+.sidebar-links { @apply flex flex-col gap-2; }
+.sidebar-footer { @apply flex gap-2; }
+
 .btn-sidebar {
   @apply px-3 py-2 rounded-lg cursor-pointer flex items-center gap-4;
   transition: background-color 150ms ease-out, border-color 150ms ease-out, transform 150ms ease-out;
@@ -356,12 +399,16 @@ input:focus {
   color: var(--color-text-primary);
 }
 .week-event-strength {
-  @apply bg-cyan-50 border-cyan-200 text-cyan-700
-         dark:bg-cyan-900/30 dark:border-cyan-700 dark:text-cyan-300;
+  background: #ecfeff;
+  border-color: #a5f3fc;
+  color: #0e7490;
+  .dark & { background: rgb(22 78 99 / 0.3); border-color: #0e7490; color: #67e8f9; }
 }
 .week-event-cardio {
-  @apply bg-emerald-50 border-emerald-200 text-emerald-700
-         dark:bg-emerald-900/30 dark:border-emerald-700 dark:text-emerald-300;
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+  .dark & { background: rgb(6 78 59 / 0.3); border-color: #047857; color: #6ee7b7; }
 }
 
 /* ─── Goals page ───────────────────────────────────────────────────────────── */
@@ -375,20 +422,28 @@ input:focus {
   opacity: 0.75;
 }
 .goal-badge-strength {
-  @apply bg-indigo-50 border-indigo-200 text-indigo-700
-         dark:bg-indigo-900/30 dark:border-indigo-700 dark:text-indigo-300;
+  background: #eef2ff;
+  border-color: #c7d2fe;
+  color: #4338ca;
+  .dark & { background: rgb(79 70 229 / 0.15); border-color: #4338ca; color: #a5b4fc; }
 }
 .goal-badge-cardio {
-  @apply bg-emerald-50 border-emerald-200 text-emerald-700
-         dark:bg-emerald-900/30 dark:border-emerald-700 dark:text-emerald-300;
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+  .dark & { background: rgb(6 78 59 / 0.3); border-color: #047857; color: #6ee7b7; }
 }
 .goal-badge-body {
-  @apply bg-amber-50 border-amber-200 text-amber-700
-         dark:bg-amber-900/30 dark:border-amber-700 dark:text-amber-300;
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #b45309;
+  .dark & { background: rgb(120 53 15 / 0.3); border-color: #b45309; color: #fcd34d; }
 }
 .goal-badge-habit {
-  @apply bg-sky-50 border-sky-200 text-sky-700
-         dark:bg-sky-900/30 dark:border-sky-700 dark:text-sky-300;
+  background: #f0f9ff;
+  border-color: #bae6fd;
+  color: #0369a1;
+  .dark & { background: rgb(12 74 110 / 0.3); border-color: #0369a1; color: #7dd3fc; }
 }
 
 /* ─── Progress slider ────────────────────────────────────────────────────────
@@ -579,7 +634,7 @@ input:focus {
   background: #fef2f2;
   border-color: #fecaca;
 }
-@media (prefers-color-scheme: dark) {
+.dark {
   .login-field-input-error {
     border-color: #ef4444;
   }
@@ -606,6 +661,8 @@ input:focus {
 }
 
 .animate-nav-item {
+  --delay: 0ms;
   opacity: 0;
   animation: navItemIn 220ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  animation-delay: var(--delay);
 }
