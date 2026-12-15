@@ -32,12 +32,32 @@ db.exec(`
 `);
 
 db.exec(`
-CREATE TABLE IF NOT EXISTS favorite_exercises (
-    userId     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    exerciseId TEXT    NOT NULL,
-    PRIMARY KEY (userId, exerciseId)
-)
+    CREATE TABLE IF NOT EXISTS favorite_exercises (
+        userId     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        exerciseId TEXT    NOT NULL,
+        PRIMARY KEY (userId, exerciseId)
+    )
 `);
 
+
+db.exec(`
+    CREATE TABLE IF NOT EXISTS workouts (
+          id        INTEGER PRIMARY KEY AUTOINCREMENT,
+          userId    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          name      TEXT    NOT NULL,
+          createdAt TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+      )
+`);
+
+db.exec(`
+    CREATE TABLE IF NOT EXISTS workout_exercises (
+                                                     id         INTEGER PRIMARY KEY AUTOINCREMENT,
+                                                     workoutId  INTEGER NOT NULL REFERENCES workouts(id) ON DELETE CASCADE,
+        exerciseId TEXT    NOT NULL,
+        sets       INTEGER NOT NULL DEFAULT 3,
+        reps       INTEGER NOT NULL DEFAULT 10,
+        weight     REAL
+        )
+`);
 
 export default db;
