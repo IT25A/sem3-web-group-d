@@ -239,12 +239,14 @@ body {
    ─────────────────────────────────────────────────────────────────────────── */
 @layer components {
   .input {
-    @apply w-full rounded-lg border px-4 py-2 text-sm
-           focus:outline-none focus:ring-2;
+    @apply w-full rounded-lg border px-4 py-2 text-sm focus:outline-none;
     background: var(--color-surface-raised);
     border-color: var(--color-border);
     color: var(--color-text-primary);
-    --tw-ring-color: var(--color-ring);
+    &:focus {
+      border-color: var(--color-ring);
+      box-shadow: inset 0 0 0 1px var(--color-ring);
+    }
     &::placeholder {
       color: var(--color-text-faint);
     }
@@ -480,6 +482,115 @@ input:focus {
 .btn-destructive-fill {
   @apply text-white border-none;
   background: var(--color-text-destructive);
+}
+
+/* ─── Login page ─────────────────────────────────────────────────────────── */
+.login-page {
+  @apply min-h-screen flex flex-col items-center justify-center px-4 py-12;
+  background: var(--color-surface-page);
+}
+.login-header {
+  @apply mb-8 flex flex-col items-center gap-1;
+}
+.login-header-title {
+  @apply text-2xl font-semibold tracking-tight;
+  color: var(--color-text-primary);
+}
+.login-header-subtitle {
+  @apply text-sm;
+  color: var(--color-text-muted);
+}
+.login-card {
+  @apply w-full max-w-md rounded-xl border overflow-hidden;
+  background: var(--color-surface-raised);
+  border-color: var(--color-border);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 0.25);
+  transition: 0.25s ease;
+}
+.login-tabs {
+  @apply flex border-b relative;
+  box-shadow: 0 4px 8px rgb(0 0 0 / 0.25);
+  border-color: var(--color-border);
+}
+.login-tab {
+  @apply flex-1 py-3 text-sm font-medium cursor-pointer relative z-10;
+  color: var(--color-text-muted);
+  transition: color 0.25s ease;
+  &:hover {
+    background: var(--color-surface-sunken);
+    color: var(--color-text-secondary);
+  }
+}
+.login-tab-active {
+  color: var(--color-brand-text);
+}
+.login-tab-indicator {
+  @apply absolute left-0 w-1/2 h-0.5;
+  bottom: -1px;
+  background: var(--color-brand-border);
+  transition: 0.25s;
+  &.login-tab-indicator-signup {
+    translate: 100% 0;
+  }
+}
+.login-form {
+  @apply p-6 flex flex-col gap-4;
+}
+.login-form-panel {
+  @apply grid opacity-0;
+  grid-template-rows: 0fr;
+  transition: 0.25s ease;
+}
+.login-form-panel-active {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.login-form-panel-inner {
+  @apply flex flex-col gap-4 overflow-hidden;
+}
+.login-field {
+  @apply flex flex-col gap-1;
+}
+.login-field-label {
+  @apply text-sm font-medium;
+  color: var(--color-text-secondary);
+}
+.login-field-input-error {
+  border-color: #f87171;
+}
+.login-field-error {
+  @apply text-xs;
+  color: #ef4444;
+}
+.login-divider {
+  @apply flex items-center gap-3 my-1;
+}
+.login-divider-line {
+  @apply flex-1 h-px;
+  background: var(--color-border-subtle);
+}
+.login-divider-label {
+  @apply text-xs uppercase tracking-widest;
+  color: var(--color-text-muted);
+}
+.login-server-error {
+  @apply text-sm rounded-lg px-4 py-3 border;
+  color: #dc2626;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+@media (prefers-color-scheme: dark) {
+  .login-field-input-error {
+    border-color: #ef4444;
+  }
+  .login-field-error {
+    color: #f87171;
+  }
+  .login-server-error {
+    color: #f87171;
+    background: rgba(127, 29, 29, 0.2);
+    border-color: #991b1b;
+  }
 }
 
 /* ─── Animations ──────────────────────────────────────────────────────────── */
