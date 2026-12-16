@@ -97,6 +97,7 @@ export default function ExercisesPage() {
             .then((ids: string[]) => setFavorites(new Set(ids)));
     }, []);
 
+    /** Toggelt eine Übung als Favorit und persistiert die Änderung via API. */
     async function toggleFavorite(exerciseId: string) {
         const isFav = favorites.has(exerciseId);
         setFavorites(prev => {

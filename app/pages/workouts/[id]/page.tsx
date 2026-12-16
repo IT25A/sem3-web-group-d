@@ -79,7 +79,6 @@ function WorkoutDetailPage() {
     const [expanded, setExpanded] = useState<Set<string>>(new Set());
     const [allExercises, setAllExercises] = useState<ExerciseOption[]>([]);
 
-    // Edit modal state
     const [editOpen, setEditOpen] = useState(false);
     const [editName, setEditName] = useState("");
     const [editExercises, setEditExercises] = useState<WorkoutExercise[]>([]);
@@ -107,6 +106,7 @@ function WorkoutDetailPage() {
         return true;
     });
 
+    /** Klappt die Detailansicht einer Übung auf oder zu. */
     function toggleExpand(exId: string) {
         setExpanded(prev => {
             const next = new Set(prev);
@@ -115,6 +115,7 @@ function WorkoutDetailPage() {
         });
     }
 
+    /** Lädt die Übungen des Workouts neu (z.B. nach dem Speichern). */
     function loadDetail() {
         Promise.all([
             fetch(`/api/workouts/${id}`).then(r => r.json()),
@@ -166,6 +167,7 @@ function WorkoutDetailPage() {
         });
     }, [id]);
 
+    /** Öffnet das Edit-Modal und befüllt es mit den aktuellen Workout-Daten. */
     function openEdit() {
         setEditName(name);
         setEditExercises(exercises.map(ex => ({
@@ -178,26 +180,31 @@ function WorkoutDetailPage() {
         setEditOpen(true);
     }
 
+    /** Schließt das Edit-Modal und setzt die Suchfelder zurück. */
     function closeEdit() {
         setEditOpen(false);
         setExerciseSearch("");
         setFilterExpanded(false);
     }
 
+    /** Fügt eine Übung zur Edit-Liste hinzu. Doppelte werden ignoriert. */
     function addExercise(ex: ExerciseOption) {
         if (editExercises.find(e => e.exerciseId === ex.id)) return;
         setEditExercises(prev => [...prev, { exerciseId: ex.id, name: ex.name, sets: 3, reps: 10, weight: null }]);
         setExerciseSearch("");
     }
 
+    /** Entfernt eine Übung aus der Edit-Liste. */
     function removeExercise(exerciseId: string) {
         setEditExercises(prev => prev.filter(e => e.exerciseId !== exerciseId));
     }
 
+    /** Aktualisiert Sets, Reps oder Gewicht einer Übung in der Edit-Liste. */
     function updateExercise(exerciseId: string, field: 'sets' | 'reps' | 'weight', value: number) {
         setEditExercises(prev => prev.map(e => e.exerciseId === exerciseId ? { ...e, [field]: value } : e));
     }
 
+    /** Speichert die Änderungen am Workout via API und aktualisiert die Detailansicht. */
     async function saveEdit() {
         if (!editName.trim()) return;
         await fetch(`/api/workouts/${id}`, {
@@ -210,6 +217,7 @@ function WorkoutDetailPage() {
         loadDetail();
     }
 
+    /** Löscht das aktuelle Workout und navigiert zurück zur Workout-Übersicht. */
     async function deleteWorkout() {
         await fetch(`/api/workouts/${id}`, { method: 'DELETE' });
         router.push('/pages/workouts');
@@ -356,7 +364,6 @@ function WorkoutDetailPage() {
                 </div>
             </main>
 
-            {/* Edit modal */}
             <Modal isOpen={editOpen} onCloseAction={closeEdit} title="Edit Workout">
                 <div className="flex flex-col gap-5 w-[760px]" style={{ maxHeight: "80vh" }}>
                     <input
@@ -367,7 +374,6 @@ function WorkoutDetailPage() {
                     />
 
                     <div className="flex gap-5 min-h-0" style={{ height: "60vh" }}>
-                        {/* Left: exercise browser */}
                         <div className="flex flex-col gap-2 flex-1 min-h-0">
                             <div className="flex items-center gap-2">
                                 <input
@@ -423,8 +429,6 @@ function WorkoutDetailPage() {
                         </div>
 
                         <div className="w-px shrink-0" style={{ background: "var(--color-border)" }} />
-
-                        {/* Right: added exercises */}
                         <div className="flex flex-col gap-3 w-56 min-h-0">
                             <p className="text-xs font-semibold uppercase tracking-widest shrink-0" style={{ color: "var(--color-text-muted)" }}>
                                 Added ({editExercises.length})

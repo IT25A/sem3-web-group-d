@@ -83,7 +83,6 @@ function ExerciseDetailPage() {
             <main className="page-content">
                 <div className="w-full max-w-4xl">
 
-                    {/* Header */}
                     <div className="flex items-start justify-between gap-4 mb-6">
                         <div>
                             <button onClick={() => router.back()}
@@ -108,7 +107,6 @@ function ExerciseDetailPage() {
                     </div>
 
                     <div className="flex gap-6 items-start">
-                        {/* Linke Spalte — Anleitung */}
                         <div className="flex-1 flex flex-col gap-4">
 
                             {exercise.description && (
@@ -161,10 +159,8 @@ function ExerciseDetailPage() {
                             )}
                         </div>
 
-                        {/* Rechte Spalte — Analyse */}
                         <div className="w-56 shrink-0 sticky top-6 flex flex-col gap-4">
 
-                            {/* Stats */}
                             <div className="rounded-xl border p-4 flex flex-col gap-3"
                                 style={{ borderColor: "var(--color-border)", background: "var(--color-surface-raised)" }}>
                                 <p className="text-xs font-semibold uppercase tracking-widest"
@@ -216,7 +212,6 @@ function ExerciseDetailPage() {
                                 )}
                             </div>
 
-                            {/* Primäre Muskeln */}
                             {allPrimary.length > 0 && (
                                 <div className="rounded-xl border p-4"
                                     style={{ borderColor: "var(--color-border)", background: "var(--color-surface-raised)" }}>
@@ -233,7 +228,6 @@ function ExerciseDetailPage() {
                                 </div>
                             )}
 
-                            {/* Sekundäre Muskeln */}
                             {allSecondary.length > 0 && (
                                 <div className="rounded-xl border p-4"
                                     style={{ borderColor: "var(--color-border)", background: "var(--color-surface-raised)" }}>

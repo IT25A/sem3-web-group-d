@@ -40,12 +40,10 @@ function LogPage() {
     const [seconds, setSeconds] = useState(0);
     const [loading, setLoading] = useState(true);
 
-    // Beim Laden: gespeicherte Session wiederherstellen oder neu laden
     useEffect(() => {
         const saved = localStorage.getItem(SESSION_KEY);
         if (saved) {
             const session: SavedSession = JSON.parse(saved);
-            // Wenn workoutId in URL passt oder keine URL-param → Session fortsetzen
             if (!workoutId || session.workoutId === workoutId) {
                 setWorkoutName(session.workoutName);
                 setExercises(session.exercises);
@@ -81,20 +79,19 @@ function LogPage() {
         });
     }, [workoutId]);
 
-    // Timer
     useEffect(() => {
         if (loading || exercises.length === 0) return;
         const interval = setInterval(() => setSeconds(s => s + 1), 1000);
         return () => clearInterval(interval);
     }, [loading, exercises.length]);
 
-    // Session in localStorage persistieren
     useEffect(() => {
         if (loading || exercises.length === 0 || !workoutId) return;
         const session: SavedSession = { workoutId, workoutName, exercises, seconds };
         localStorage.setItem(SESSION_KEY, JSON.stringify(session));
     }, [exercises, seconds, workoutId, workoutName, loading]);
 
+    /** Schaltet einen einzelnen Set einer Übung zwischen erledigt und offen um. */
     function toggleSet(exerciseId: string, setIndex: number) {
         setExercises(prev => prev.map(ex =>
             ex.exerciseId === exerciseId
@@ -103,6 +100,7 @@ function LogPage() {
         ));
     }
 
+    /** Speichert das abgeschlossene Workout als Log-Eintrag, löscht die Session und navigiert zurück. */
     async function finishWorkout() {
         await fetch('/api/workout-logs', {
             method: 'POST',
@@ -128,7 +126,6 @@ function LogPage() {
     const totalCalPerMin = exercises.reduce((sum, ex) => sum + (ex.caloriesPerMinute ?? 0), 0);
     const estimatedCal = Math.round(totalCalPerMin * (seconds / 60));
 
-    // Aktive Session ohne URL-param (zurück zur Log-Seite navigiert)
     const savedSession = typeof window !== 'undefined' ? localStorage.getItem(SESSION_KEY) : null;
     const hasActiveSession = !workoutId && savedSession;
 
@@ -159,7 +156,6 @@ function LogPage() {
                     </div>
 
                     <div className="flex gap-6 items-start">
-                        {/* Übungsliste — links */}
                         <div className="flex flex-col gap-4 flex-1">
                             {exercises.map(ex => (
                                 <div key={ex.exerciseId} className={`goal-card rounded-xl border p-4 ${ex.sets.every(s => s.done) ? "opacity-60" : ""}`}>

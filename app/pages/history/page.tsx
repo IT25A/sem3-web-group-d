@@ -69,7 +69,6 @@ export default function HistoryPage() {
                 <div className="w-full max-w-3xl">
                     <h1 className="page-title">History</h1>
 
-                    {/* Navigation */}
                     <div className="flex items-center justify-between mb-4">
                         <button className="btn btn-secondary btn-sm"
                             onClick={() => setCurrent(new Date(year, month - 1, 1))}>
@@ -84,7 +83,6 @@ export default function HistoryPage() {
                         </button>
                     </div>
 
-                    {/* Legende */}
                     <div className="flex gap-4 mb-4">
                         <div className="flex items-center gap-1.5">
                             <span className="w-2.5 h-2.5 rounded-sm" style={{ background: "var(--color-brand)" }} />
@@ -96,7 +94,6 @@ export default function HistoryPage() {
                         </div>
                     </div>
 
-                    {/* Wochentag-Header */}
                     <div className="grid grid-cols-7 mb-1">
                         {["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"].map(d => (
                             <div key={d} className="text-xs text-center py-1 font-medium"
@@ -104,7 +101,6 @@ export default function HistoryPage() {
                         ))}
                     </div>
 
-                    {/* Kalender-Grid */}
                     <div className="grid grid-cols-7 gap-1">
                         {cells.map((day, i) => {
                             if (!day) return <div key={i} />;

@@ -108,20 +108,24 @@ export default function WorkoutsPage() {
         return true;
     });
 
+    /** Fügt eine Übung zur Workout-Liste hinzu. Doppelte werden ignoriert. */
     function addExercise(ex: ExerciseOption) {
         if (exercises.find(e => e.exerciseId === ex.id)) return;
         setExercises(prev => [...prev, { exerciseId: ex.id, name: ex.name, sets: 3, reps: 10, weight: null }]);
         setExerciseSearch("");
     }
 
+    /** Entfernt eine Übung aus der aktuellen Workout-Erstellungsliste. */
     function removeExercise(exerciseId: string) {
         setExercises(prev => prev.filter(e => e.exerciseId !== exerciseId));
     }
 
+    /** Aktualisiert Sets, Reps oder Gewicht einer Übung in der Liste. */
     function updateExercise(exerciseId: string, field: 'sets' | 'reps' | 'weight', value: number) {
         setExercises(prev => prev.map(e => e.exerciseId === exerciseId ? { ...e, [field]: value } : e));
     }
 
+    /** Speichert ein neues oder bearbeitetes Workout via API und aktualisiert die Liste. */
     async function saveWorkout() {
         if (!workoutName.trim()) return;
         if (editingId) {
@@ -145,11 +149,13 @@ export default function WorkoutsPage() {
         fetch('/api/workouts').then(r => r.json()).then(setWorkouts);
     }
 
+    /** Löscht ein Workout per API und entfernt es aus dem lokalen State. */
     async function deleteWorkout(id: number) {
         await fetch(`/api/workouts/${id}`, { method: 'DELETE' });
         setWorkouts(prev => prev.filter(w => w.id !== id));
     }
 
+    /** Öffnet das Edit-Modal und lädt die bestehenden Übungen des Workouts. */
     async function openEdit(w: Workout) {
         setEditingId(w.id);
         setWorkoutName(w.name);
@@ -200,7 +206,6 @@ export default function WorkoutsPage() {
                                         e.currentTarget.style.boxShadow = "";
                                     }}>
 
-                                    {/* Card body */}
                                     <div className="flex flex-col gap-2 p-5 flex-1">
                                         <span className="text-base font-semibold leading-snug" style={{ color: "var(--color-text-primary)" }}>
                                             {w.name}
@@ -213,7 +218,6 @@ export default function WorkoutsPage() {
                                         </span>
                                     </div>
 
-                                    {/* Card footer */}
                                     <div className="flex items-center gap-1 px-4 py-3 border-t"
                                         style={{ borderColor: "var(--color-border)" }}>
                                         <button
@@ -232,7 +236,6 @@ export default function WorkoutsPage() {
             <Modal isOpen={modalOpen} onCloseAction={() => { setModalOpen(false); setEditingId(null); setWorkoutName(""); setExercises([]); }} title={editingId ? "Edit Workout" : "New Workout"}>
                 <div className="flex flex-col gap-5 w-[760px]" style={{ maxHeight: "80vh" }}>
 
-                    {/* Workout name */}
                     <input
                         className="input"
                         placeholder="Workout name, e.g. Push Day"
@@ -240,10 +243,7 @@ export default function WorkoutsPage() {
                         onChange={e => setWorkoutName(e.target.value)}
                     />
 
-                    {/* Two-column body */}
                     <div className="flex gap-5 min-h-0" style={{ height: "60vh" }}>
-
-                        {/* Left: exercise browser */}
                         <div className="flex flex-col gap-2 flex-1 min-h-0">
                             <div className="flex items-center gap-2">
                                 <input
@@ -302,10 +302,7 @@ export default function WorkoutsPage() {
                             </div>
                         </div>
 
-                        {/* Divider */}
                         <div className="w-px shrink-0" style={{ background: "var(--color-border)" }} />
-
-                        {/* Right: added exercises */}
                         <div className="flex flex-col gap-3 w-56 min-h-0">
                             <p className="text-xs font-semibold uppercase tracking-widest shrink-0" style={{ color: "var(--color-text-muted)" }}>
                                 Added ({exercises.length})
@@ -352,7 +349,6 @@ export default function WorkoutsPage() {
                         </div>
                     </div>
 
-                    {/* Footer */}
                     <div className="flex gap-2 justify-end pt-1 shrink-0 border-t" style={{ borderColor: "var(--color-border)" }}>
                         <button className="btn btn-secondary btn-sm mt-3" onClick={() => { setModalOpen(false); setEditingId(null); setWorkoutName(""); setExercises([]); }}>Cancel</button>
                         <button className="btn btn-primary btn-sm mt-3" onClick={saveWorkout} disabled={!workoutName.trim()}>
