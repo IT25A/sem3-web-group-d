@@ -202,7 +202,7 @@ export default function ExercisesPage() {
                                                 {ex.difficulty}
                                             </span>
                                             <button
-                                                onClick={() => toggleFavorite(ex.id)}
+                                                onClick={(e) => { e.stopPropagation(); toggleFavorite(ex.id); }}
                                                 aria-label={favorites.has(ex.id) ? "Remove from favorites" : "Save to favorites"}
                                                 className="btn btn-icon btn-sm ml-2"
                                             >
