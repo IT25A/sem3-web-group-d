@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Sidebar from "../../components/Sidebar";
 import Modal from "../../components/Modal";
 import Checkbox from "../../components/Checkbox";
-import { TrashIcon, FilterIcon, EditIcon } from "../../components/icons";
+import { TrashIcon, FilterIcon } from "../../components/icons";
+import { useRouter } from "next/navigation";
 
 type WorkoutExercise = {
     exerciseId: string;
@@ -18,6 +19,7 @@ type Workout = {
     id: number;
     name: string;
     createdAt: string;
+    exerciseCount: number;
 };
 
 type ExerciseOption = {
@@ -55,7 +57,7 @@ function FilterGroup({ title, options, selected, onToggle }: {
 }) {
     return (
         <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-2">{title}</p>
+            <p className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: "var(--color-text-muted)" }}>{title}</p>
             <div className="flex flex-col gap-1">
                 {options.map((opt) => (
                     <Checkbox key={opt} checked={selected.has(opt)} onChangeAction={() => onToggle(opt)} label={opt} />
@@ -66,6 +68,7 @@ function FilterGroup({ title, options, selected, onToggle }: {
 }
 
 export default function WorkoutsPage() {
+    const router = useRouter();
     const [workouts, setWorkouts] = useState<Workout[]>([]);
     const [modalOpen, setModalOpen] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
@@ -174,22 +177,49 @@ export default function WorkoutsPage() {
                     </div>
 
                     {workouts.length === 0 ? (
-                        <p className="text-sm" style={{ color: "var(--color-text-faint)" }}>
-                            No workouts yet — create one to get started.
-                        </p>
+                        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed py-20 gap-3"
+                            style={{ borderColor: "var(--color-border)" }}>
+                            <p className="text-sm" style={{ color: "var(--color-text-faint)" }}>No workouts yet.</p>
+                            <button className="btn btn-primary btn-sm" onClick={() => setModalOpen(true)}>
+                                Create your first workout
+                            </button>
+                        </div>
                     ) : (
-                        <div className="flex flex-col gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             {workouts.map(w => (
-                                <div key={w.id} className="goal-card rounded-xl border p-4 flex items-center justify-between">
-                                    <span className="text-sm font-semibold" style={{ color: "var(--color-text-primary)" }}>
-                                        {w.name}
-                                    </span>
-                                    <div className="flex items-center gap-1">
-                                        <button onClick={() => openEdit(w)} className="btn btn-icon btn-sm" aria-label="Edit workout">
-                                            <EditIcon className="icon" />
-                                        </button>
-                                        <button onClick={() => deleteWorkout(w.id)} className="btn btn-icon btn-sm btn-destructive" aria-label="Delete workout">
-                                            <TrashIcon className="icon" />
+                                <div key={w.id}
+                                    className="group rounded-2xl border flex flex-col cursor-pointer transition-all"
+                                    style={{ background: "var(--color-surface-raised)", borderColor: "var(--color-border)" }}
+                                    onClick={() => router.push(`/pages/workouts/${w.id}`)}
+                                    onMouseEnter={e => {
+                                        e.currentTarget.style.borderColor = "var(--color-brand-border)";
+                                        e.currentTarget.style.boxShadow = "0 4px 20px rgb(0 0 0 / 0.08)";
+                                    }}
+                                    onMouseLeave={e => {
+                                        e.currentTarget.style.borderColor = "var(--color-border)";
+                                        e.currentTarget.style.boxShadow = "";
+                                    }}>
+
+                                    {/* Card body */}
+                                    <div className="flex flex-col gap-2 p-5 flex-1">
+                                        <span className="text-base font-semibold leading-snug" style={{ color: "var(--color-text-primary)" }}>
+                                            {w.name}
+                                        </span>
+                                        <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>
+                                            {w.exerciseCount} exercise{w.exerciseCount !== 1 ? "s" : ""}
+                                        </span>
+                                        <span className="text-xs mt-auto pt-2" style={{ color: "var(--color-text-faint)" }}>
+                                            {new Date(w.createdAt).toLocaleDateString("de-DE", { day: "2-digit", month: "short", year: "numeric" })}
+                                        </span>
+                                    </div>
+
+                                    {/* Card footer */}
+                                    <div className="flex items-center gap-1 px-4 py-3 border-t"
+                                        style={{ borderColor: "var(--color-border)" }}>
+                                        <button
+                                            onClick={(e) => { e.stopPropagation(); router.push(`/pages/log?workoutId=${w.id}`); }}
+                                            className="btn btn-primary btn-sm flex-1">
+                                            Start
                                         </button>
                                     </div>
                                 </div>
@@ -200,7 +230,9 @@ export default function WorkoutsPage() {
             </main>
 
             <Modal isOpen={modalOpen} onCloseAction={() => { setModalOpen(false); setEditingId(null); setWorkoutName(""); setExercises([]); }} title={editingId ? "Edit Workout" : "New Workout"}>
-                <div className="flex flex-col gap-4 w-[700px] max-h-[80vh]">
+                <div className="flex flex-col gap-5 w-[760px]" style={{ maxHeight: "80vh" }}>
+
+                    {/* Workout name */}
                     <input
                         className="input"
                         placeholder="Workout name, e.g. Push Day"
@@ -208,8 +240,10 @@ export default function WorkoutsPage() {
                         onChange={e => setWorkoutName(e.target.value)}
                     />
 
-                    <div className="flex gap-4 min-h-0 flex-1">
+                    {/* Two-column body */}
+                    <div className="flex gap-5 min-h-0" style={{ height: "60vh" }}>
 
+                        {/* Left: exercise browser */}
                         <div className="flex flex-col gap-2 flex-1 min-h-0">
                             <div className="flex items-center gap-2">
                                 <input
@@ -235,10 +269,10 @@ export default function WorkoutsPage() {
                             </div>
 
                             {filterExpanded && (
-                                <div className="border rounded-lg p-3" style={{ borderColor: "var(--color-border)" }}>
+                                <div className="border rounded-xl p-3 shrink-0" style={{ borderColor: "var(--color-border)", background: "var(--color-surface-sunken)" }}>
                                     {hasFilters && (
                                         <button onClick={() => { clearBodyParts(); clearDifficulties(); clearCategories(); clearEquipment(); setShowFavOnly(false); }}
-                                            className="btn btn-ghost-indigo text-sm mb-3">
+                                            className="btn btn-ghost-indigo text-xs mb-3">
                                             Clear all
                                         </button>
                                     )}
@@ -251,13 +285,15 @@ export default function WorkoutsPage() {
                                 </div>
                             )}
 
-                            <div className="flex flex-col divide-y rounded-xl border overflow-y-auto" style={{ borderColor: "var(--color-border)" }}>
+                            <div className="flex flex-col divide-y rounded-xl border overflow-y-auto flex-1" style={{ borderColor: "var(--color-border)", background: "var(--color-surface-raised)" }}>
                                 {filteredExercises.length === 0 ? (
-                                    <p className="px-4 py-6 text-sm text-center" style={{ color: "var(--color-text-faint)" }}>No exercises found.</p>
+                                    <p className="px-4 py-8 text-sm text-center" style={{ color: "var(--color-text-faint)" }}>No exercises found.</p>
                                 ) : (
                                     filteredExercises.map(e => (
                                         <button key={e.id} onClick={() => addExercise(e)}
-                                            className="flex items-center justify-between px-4 py-2.5 text-sm text-left hover:bg-gray-50 dark:hover:bg-gray-700">
+                                            className="flex items-center justify-between px-4 py-2.5 text-sm text-left transition-colors shrink-0"
+                                            onMouseEnter={ev => (ev.currentTarget.style.background = "var(--color-surface-sunken)")}
+                                            onMouseLeave={ev => (ev.currentTarget.style.background = "")}>
                                             <span className="font-medium" style={{ color: "var(--color-text-primary)" }}>{e.name}</span>
                                             <span className="text-xs ml-2 shrink-0" style={{ color: "var(--color-text-muted)" }}>{e.bodyPart} · {e.difficulty}</span>
                                         </button>
@@ -266,36 +302,46 @@ export default function WorkoutsPage() {
                             </div>
                         </div>
 
-                        <div className="flex flex-col gap-2 w-52 min-h-0">
-                            <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-text-muted)" }}>
+                        {/* Divider */}
+                        <div className="w-px shrink-0" style={{ background: "var(--color-border)" }} />
+
+                        {/* Right: added exercises */}
+                        <div className="flex flex-col gap-3 w-56 min-h-0">
+                            <p className="text-xs font-semibold uppercase tracking-widest shrink-0" style={{ color: "var(--color-text-muted)" }}>
                                 Added ({exercises.length})
                             </p>
-                            <div className="flex flex-col gap-2 overflow-y-auto flex-1">
+                            <div className="flex flex-col gap-2 overflow-y-auto flex-1 pr-0.5">
                                 {exercises.length === 0 ? (
-                                    <p className="text-sm" style={{ color: "var(--color-text-faint)" }}>Click exercises to add them.</p>
+                                    <div className="flex flex-col items-center justify-center h-full gap-2 rounded-xl border border-dashed py-8"
+                                        style={{ borderColor: "var(--color-border)" }}>
+                                        <p className="text-xs text-center" style={{ color: "var(--color-text-faint)" }}>Click exercises<br />to add them.</p>
+                                    </div>
                                 ) : (
                                     exercises.map(ex => (
-                                        <div key={ex.exerciseId} className="flex flex-col gap-1 border rounded-lg p-2.5" style={{ borderColor: "var(--color-border)" }}>
-                                            <div className="flex items-center justify-between gap-1">
-                                                <span className="text-xs font-medium truncate" style={{ color: "var(--color-text-primary)" }}>{ex.name}</span>
-                                                <button onClick={() => removeExercise(ex.exerciseId)} className="btn btn-icon btn-destructive shrink-0" style={{ width: "1.25rem", height: "1.25rem", padding: "0.1rem" }}>
-                                                    <TrashIcon className="icon" />
+                                        <div key={ex.exerciseId} className="rounded-xl border p-3 flex flex-col gap-2.5" style={{ borderColor: "var(--color-border)", background: "var(--color-surface-raised)" }}>
+                                            <div className="flex items-start justify-between gap-1">
+                                                <span className="text-xs font-semibold leading-snug" style={{ color: "var(--color-text-primary)" }}>{ex.name}</span>
+                                                <button onClick={() => removeExercise(ex.exerciseId)}
+                                                    className="btn btn-icon btn-sm btn-destructive shrink-0"
+                                                    aria-label="Remove exercise">
+                                                    <TrashIcon className="w-3.5 h-3.5" />
                                                 </button>
                                             </div>
-                                            <div className="flex gap-2">
-                                                <div className="flex flex-col gap-0.5 flex-1">
-                                                    <span className="text-xs" style={{ color: "var(--color-text-faint)" }}>Sets</span>
-                                                    <input type="number" className="input text-xs" value={ex.sets}
+                                            <div className="flex gap-1.5">
+                                                <div className="flex flex-col gap-1 flex-1">
+                                                    <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>Sets</span>
+                                                    <input type="number" min={1} className="input text-xs px-2 py-1" value={ex.sets}
                                                         onChange={e => updateExercise(ex.exerciseId, 'sets', +e.target.value)} />
                                                 </div>
-                                                <div className="flex flex-col gap-0.5 flex-1">
-                                                    <span className="text-xs" style={{ color: "var(--color-text-faint)" }}>Reps</span>
-                                                    <input type="number" className="input text-xs" value={ex.reps}
+                                                <div className="flex flex-col gap-1 flex-1">
+                                                    <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>Reps</span>
+                                                    <input type="number" min={1} className="input text-xs px-2 py-1" value={ex.reps}
                                                         onChange={e => updateExercise(ex.exerciseId, 'reps', +e.target.value)} />
                                                 </div>
-                                                <div className="flex flex-col gap-0.5 flex-1">
-                                                    <span className="text-xs" style={{ color: "var(--color-text-faint)" }}>kg</span>
-                                                    <input type="number" className="input text-xs" value={ex.weight ?? ""}
+                                                <div className="flex flex-col gap-1 flex-1">
+                                                    <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>kg</span>
+                                                    <input type="number" min={0} step={0.5} className="input text-xs px-2 py-1" value={ex.weight ?? ""}
+                                                        placeholder="—"
                                                         onChange={e => updateExercise(ex.exerciseId, 'weight', +e.target.value)} />
                                                 </div>
                                             </div>
@@ -306,9 +352,10 @@ export default function WorkoutsPage() {
                         </div>
                     </div>
 
-                    <div className="flex gap-2 justify-end pt-1">
-                        <button className="btn btn-secondary btn-sm" onClick={() => setModalOpen(false)}>Cancel</button>
-                        <button className="btn btn-primary btn-sm" onClick={saveWorkout} disabled={!workoutName.trim()}>
+                    {/* Footer */}
+                    <div className="flex gap-2 justify-end pt-1 shrink-0 border-t" style={{ borderColor: "var(--color-border)" }}>
+                        <button className="btn btn-secondary btn-sm mt-3" onClick={() => { setModalOpen(false); setEditingId(null); setWorkoutName(""); setExercises([]); }}>Cancel</button>
+                        <button className="btn btn-primary btn-sm mt-3" onClick={saveWorkout} disabled={!workoutName.trim()}>
                             {editingId ? "Save changes" : "Save Workout"}
                         </button>
                     </div>

@@ -12,7 +12,14 @@ export function GET(req: NextRequest) {
     if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const workouts = db
-        .prepare("SELECT * FROM workouts WHERE userId = ? ORDER BY createdAt DESC")
+        .prepare(`
+            SELECT w.*, COUNT(we.id) as exerciseCount
+            FROM workouts w
+            LEFT JOIN workout_exercises we ON we.workoutId = w.id
+            WHERE w.userId = ?
+            GROUP BY w.id
+            ORDER BY w.createdAt DESC
+        `)
         .all(userId);
 
     return NextResponse.json(workouts);
