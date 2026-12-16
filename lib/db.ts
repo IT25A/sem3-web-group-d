@@ -70,4 +70,6 @@ db.exec(`
         completedAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
     )
 `);
+
+try { db.exec(`ALTER TABLE goals ADD COLUMN completedAt TEXT`); } catch {}
 export default db;

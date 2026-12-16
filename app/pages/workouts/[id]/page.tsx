@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Sidebar from "../../../components/Sidebar";
 import Modal from "../../../components/Modal";
@@ -69,7 +69,7 @@ function FilterGroup({ title, options, selected, onToggle }: {
     );
 }
 
-export default function WorkoutDetailPage() {
+function WorkoutDetailPage() {
     const params = useParams();
     const id = params.id as string;
     const router = useRouter();
@@ -478,5 +478,13 @@ export default function WorkoutDetailPage() {
                 </div>
             </Modal>
         </div>
+    );
+}
+
+export default function WorkoutDetailPageWrapper() {
+    return (
+        <Suspense>
+            <WorkoutDetailPage />
+        </Suspense>
     );
 }

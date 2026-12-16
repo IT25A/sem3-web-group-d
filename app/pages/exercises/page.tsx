@@ -5,6 +5,7 @@ import Checkbox from "../../components/Checkbox";
 import Modal from "../../components/Modal";
 import { FilterIcon } from "../../components/icons";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 type Exercise = {
     id: string;
@@ -72,6 +73,7 @@ function useToggleSet() {
 }
 
 export default function ExercisesPage() {
+    const router = useRouter();
     const [exercises, setExercises] = useState<Exercise[]>([]);
     const [loading, setLoading] = useState(true);
     const [favorites, setFavorites] = useState<Set<string>>(new Set());
@@ -186,7 +188,8 @@ export default function ExercisesPage() {
                                 <p className="px-5 py-8 text-sm text-gray-400 text-center">No exercises match the selected filters.</p>
                             ) : (
                                 filtered.map((ex, i) => (
-                                    <div key={ex.id} className={`flex items-center justify-between px-5 py-4 hover:bg-gray-750 dark:hover:bg-gray-700 transition-colors ${i === 0 ? "rounded-t-xl" : ""} ${i === filtered.length - 1 ? "rounded-b-xl" : ""}`}>
+                                    <div key={ex.id} onClick={() => router.push(`/pages/exercises/${ex.id}`)}
+                                        className={`flex items-center justify-between px-5 py-4 hover:bg-gray-750 dark:hover:bg-gray-700 transition-colors cursor-pointer ${i === 0 ? "rounded-t-xl" : ""} ${i === filtered.length - 1 ? "rounded-b-xl" : ""}`}>
                                         <div className="flex flex-col gap-0.5">
                                             <span className="text-sm font-medium text-gray-900 dark:text-white">{ex.name}</span>
                                             <span className="text-xs text-gray-400 dark:text-gray-500 capitalize">

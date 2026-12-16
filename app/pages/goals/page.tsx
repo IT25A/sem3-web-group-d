@@ -111,7 +111,7 @@ export default function GoalsPage() {
         const res = await fetch(`/api/goals/${goal.id}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ status: "completed", currentValue: goal.targetValue }),
+            body: JSON.stringify({ status: "completed", currentValue: goal.targetValue, completedAt: new Date().toISOString() }),
         });
         if (res.ok) {
             const updated = await res.json();
