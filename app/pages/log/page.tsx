@@ -15,6 +15,15 @@ type LogExercise = {
     caloriesPerMinute?: number;
 };
 
+type SavedSession = {
+    workoutId: string;
+    workoutName: string;
+    exercises: LogExercise[];
+    seconds: number;
+};
+
+const SESSION_KEY = 'replog_active_session';
+
 function formatTime(s: number) {
     const m = Math.floor(s / 60).toString().padStart(2, '0');
     const sec = (s % 60).toString().padStart(2, '0');
@@ -31,14 +40,22 @@ function LogPage() {
     const [seconds, setSeconds] = useState(0);
     const [loading, setLoading] = useState(true);
 
+    // Beim Laden: gespeicherte Session wiederherstellen oder neu laden
     useEffect(() => {
-        if (!workoutId) return;
-        const interval = setInterval(() => setSeconds(s => s + 1), 1000);
-        return () => clearInterval(interval);
-    }, [workoutId]);
+        const saved = localStorage.getItem(SESSION_KEY);
+        if (saved) {
+            const session: SavedSession = JSON.parse(saved);
+            // Wenn workoutId in URL passt oder keine URL-param → Session fortsetzen
+            if (!workoutId || session.workoutId === workoutId) {
+                setWorkoutName(session.workoutName);
+                setExercises(session.exercises);
+                setSeconds(session.seconds);
+                setLoading(false);
+                return;
+            }
+        }
 
-    useEffect(() => {
-        if (!workoutId) return;
+        if (!workoutId) { setLoading(false); return; }
 
         fetch('/api/workouts')
             .then(r => r.json())
@@ -50,18 +67,33 @@ function LogPage() {
         Promise.all([
             fetch(`/api/workouts/${workoutId}`).then(r => r.json()),
             fetch('/api/exercises').then(r => r.json()),
-        ]).then(([rows, allExercises]: [{ exerciseId: string; sets: number; reps: number; weight: number | null }[], { id: string; name: string ; caloriesPerMinute?: number}[]]) => {
-            setExercises(rows.map(row => ({
+        ]).then(([rows, allExercises]: [{ exerciseId: string; sets: number; reps: number; weight: number | null }[], { id: string; name: string; caloriesPerMinute?: number }[]]) => {
+            const exs = rows.map(row => ({
                 exerciseId: row.exerciseId,
                 name: allExercises.find(e => e.id === row.exerciseId)?.name ?? row.exerciseId,
                 sets: Array.from({ length: row.sets }, () => ({ done: false })),
                 reps: row.reps,
                 weight: row.weight,
                 caloriesPerMinute: allExercises.find(e => e.id === row.exerciseId)?.caloriesPerMinute,
-            })));
+            }));
+            setExercises(exs);
             setLoading(false);
         });
     }, [workoutId]);
+
+    // Timer
+    useEffect(() => {
+        if (loading || exercises.length === 0) return;
+        const interval = setInterval(() => setSeconds(s => s + 1), 1000);
+        return () => clearInterval(interval);
+    }, [loading, exercises.length]);
+
+    // Session in localStorage persistieren
+    useEffect(() => {
+        if (loading || exercises.length === 0 || !workoutId) return;
+        const session: SavedSession = { workoutId, workoutName, exercises, seconds };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    }, [exercises, seconds, workoutId, workoutName, loading]);
 
     function toggleSet(exerciseId: string, setIndex: number) {
         setExercises(prev => prev.map(ex =>
@@ -70,6 +102,7 @@ function LogPage() {
                 : ex
         ));
     }
+
     async function finishWorkout() {
         await fetch('/api/workout-logs', {
             method: 'POST',
@@ -85,6 +118,7 @@ function LogPage() {
                 })),
             }),
         });
+        localStorage.removeItem(SESSION_KEY);
         router.push('/pages/workouts');
     }
 
@@ -94,12 +128,16 @@ function LogPage() {
     const totalCalPerMin = exercises.reduce((sum, ex) => sum + (ex.caloriesPerMinute ?? 0), 0);
     const estimatedCal = Math.round(totalCalPerMin * (seconds / 60));
 
+    // Aktive Session ohne URL-param (zurück zur Log-Seite navigiert)
+    const savedSession = typeof window !== 'undefined' ? localStorage.getItem(SESSION_KEY) : null;
+    const hasActiveSession = !workoutId && savedSession;
+
     return (
         <div className="page">
             <Sidebar />
             <main className="page-content">
                 <div className="w-full max-w-5xl">
-                    {!workoutId ? (
+                    {!workoutId && !hasActiveSession ? (
                         <>
                             <h1 className="page-title">Log</h1>
                             <p className="text-sm" style={{ color: "var(--color-text-faint)" }}>
@@ -148,7 +186,6 @@ function LogPage() {
                         </div>
 
                         <div className="flex flex-col gap-4 w-56 shrink-0 sticky top-6">
-
                             <div className="rounded-xl border p-4 flex flex-col items-center gap-3"
                                 style={{ borderColor: "var(--color-border)", background: "var(--color-surface-raised)" }}>
                                 <p className="text-xs self-start" style={{ color: "var(--color-text-muted)" }}>Fortschritt</p>
@@ -188,6 +225,7 @@ function LogPage() {
         </div>
     );
 }
+
 export default function LogWorkoutPage() {
     return (
         <Suspense>
