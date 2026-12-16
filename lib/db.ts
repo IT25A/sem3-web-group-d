@@ -57,7 +57,17 @@ db.exec(`
         sets       INTEGER NOT NULL DEFAULT 3,
         reps       INTEGER NOT NULL DEFAULT 10,
         weight     REAL
-        )
+    )
 `);
 
+db.exec(`
+    CREATE TABLE IF NOT EXISTS workout_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        userId INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        workoutId INTEGER REFERENCES workouts(id) ON DELETE SET NULL,
+        workoutName TEXT NOT NULL,
+        exercises TEXT NOT NULL,
+        completedAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+    )
+`);
 export default db;

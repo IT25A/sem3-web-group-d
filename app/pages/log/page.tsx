@@ -70,6 +70,24 @@ function LogPage() {
                 : ex
         ));
     }
+    async function finishWorkout() {
+        await fetch('/api/workout-logs', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                workoutId: workoutId ? parseInt(workoutId) : null,
+                workoutName,
+                exercises: exercises.map(ex => ({
+                    name: ex.name,
+                    sets: ex.sets.length,
+                    reps: ex.reps,
+                    weight: ex.weight,
+                })),
+            }),
+        });
+        router.push('/pages/workouts');
+    }
+
     const totalSets = exercises.reduce((sum, ex) => sum + ex.sets.length, 0);
     const doneSets = exercises.reduce((sum, ex) => sum + ex.sets.filter(s => s.done).length, 0);
     const progressPercent = totalSets > 0 ? Math.round((doneSets / totalSets) * 100) : 0;
@@ -124,14 +142,13 @@ function LogPage() {
                                 </div>
                             ))}
 
-                            <button onClick={() => router.push('/pages/workouts')} className="btn btn-primary mt-4">
+                            <button onClick={finishWorkout} className="btn btn-primary mt-4">
                                 Finish Workout
                             </button>
                         </div>
 
-                        {/* Sidebar — rechts */}
                         <div className="flex flex-col gap-4 w-56 shrink-0 sticky top-6">
-                            {/* Kreisfortschritt */}
+
                             <div className="rounded-xl border p-4 flex flex-col items-center gap-3"
                                 style={{ borderColor: "var(--color-border)", background: "var(--color-surface-raised)" }}>
                                 <p className="text-xs self-start" style={{ color: "var(--color-text-muted)" }}>Fortschritt</p>
@@ -155,7 +172,6 @@ function LogPage() {
                                 </p>
                             </div>
 
-                            {/* Kalorien */}
                             <div className="rounded-xl border p-4"
                                 style={{ borderColor: "var(--color-border)", background: "var(--color-surface-raised)" }}>
                                 <p className="text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>~Kalorien</p>

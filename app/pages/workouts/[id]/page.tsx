@@ -70,7 +70,8 @@ function FilterGroup({ title, options, selected, onToggle }: {
 }
 
 export default function WorkoutDetailPage() {
-    const { id } = useParams<{ id: string }>();
+    const params = useParams();
+    const id = params.id as string;
     const router = useRouter();
 
     const [name, setName] = useState("");
