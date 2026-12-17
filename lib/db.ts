@@ -72,4 +72,5 @@ db.exec(`
 `);
 
 try { db.exec(`ALTER TABLE goals ADD COLUMN completedAt TEXT`); } catch {}
+try { db.exec(`ALTER TABLE users ADD COLUMN avatarUrl TEXT`); } catch {}
 export default db;

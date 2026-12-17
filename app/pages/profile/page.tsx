@@ -12,10 +12,11 @@ type User = {
     age: number | null;
     weight: number | null;
     height: number | null;
+    avatarUrl: string | null;
     createdAt: string;
 };
 
-type EditingField = "name" | "email" | "age" | "weight" | "height" | null;
+type EditingField = "name" | "email" | "age" | "weight" | "height" | "avatarUrl" | null;
 
 function formatDate(iso: string): string {
     const d = new Date(iso);
@@ -114,8 +115,9 @@ export default function ProfilePage() {
     }
 
     const identityFields: { key: EditingField; label: string; type: string; display: string }[] = [
-        { key: "name",  label: "Name",  type: "text",  display: user.name },
-        { key: "email", label: "Email", type: "email", display: user.email },
+        { key: "name",      label: "Name",       type: "text",  display: user.name },
+        { key: "email",     label: "Email",      type: "email", display: user.email },
+        { key: "avatarUrl", label: "Avatar URL", type: "url",   display: user.avatarUrl ?? "—" },
     ];
 
     const statsFields: { key: EditingField; label: string; type: string; display: string }[] = [
@@ -158,7 +160,7 @@ export default function ProfilePage() {
                             </div>
                         </div>
                     ) : (
-                        <span className="profile-field-value">{field.display}</span>
+                        <span className={`profile-field-value${field.key === "avatarUrl" ? " truncate" : ""}`}>{field.display}</span>
                     )}
                 </div>
                 {editingField !== field.key && (
@@ -193,8 +195,11 @@ export default function ProfilePage() {
                         </p>
                         <div className="profile-card flex flex-row items-stretch">
                             <div className="profile-avatar-col">
-                                <div className="profile-avatar-circle">
-                                    <UserIcon className="profile-avatar-icon" />
+                                <div className="profile-avatar-circle overflow-hidden">
+                                    {user.avatarUrl
+                                        ? <img src={user.avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+                                        : <UserIcon className="profile-avatar-icon" />
+                                    }
                                 </div>
                             </div>
                             <div className="flex flex-col flex-1 min-w-0">

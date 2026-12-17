@@ -13,7 +13,7 @@ export function GET(req: NextRequest) {
     if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const user = db
-        .prepare("SELECT id, name, email, age, weight, height, createdAt FROM users WHERE id = ?")
+        .prepare("SELECT id, name, email, age, weight, height, avatarUrl, createdAt FROM users WHERE id = ?")
         .get(userId) as Omit<User, "passwordHash"> | undefined;
 
     if (!user) return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -26,7 +26,7 @@ export async function PATCH(req: NextRequest) {
     if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const body = await req.json();
-    const allowed = ["name", "email", "age", "weight", "height"] as const;
+    const allowed = ["name", "email", "age", "weight", "height", "avatarUrl"] as const;
 
     const updates: Record<string, unknown> = {};
     for (const key of allowed) {
@@ -43,7 +43,7 @@ export async function PATCH(req: NextRequest) {
     db.prepare(`UPDATE users SET ${setClause} WHERE id = ?`).run(...values);
 
     const user = db
-        .prepare("SELECT id, name, email, age, weight, height, createdAt FROM users WHERE id = ?")
+        .prepare("SELECT id, name, email, age, weight, height, avatarUrl, createdAt FROM users WHERE id = ?")
         .get(userId) as Omit<User, "passwordHash">;
 
     return NextResponse.json(user);

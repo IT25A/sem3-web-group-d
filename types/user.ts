@@ -6,5 +6,6 @@ export type User = {
     age: number | null;
     weight: number | null;
     height: number | null;
+    avatarUrl: string | null;
     createdAt: string;
 };
