@@ -9,7 +9,6 @@ export function HomeIcon(props: IconProps) {
     </svg>
   );
 }
-
 export function DumbbellIcon(props: IconProps) {
   return (
     <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
@@ -17,24 +16,6 @@ export function DumbbellIcon(props: IconProps) {
     </svg>
   );
 }
-
-export function BicepsIcon(props: IconProps) {
-  return (
-    <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
-      <path d="M16.5 9c-2.11 0-3.99 1.2-4.91 3.05-.9-.09-1.78-.07-2.63.05a15.4 15.4 0 0 0-.13-3.37A3.49 3.49 0 0 0 11 5.5C11 3.57 9.43 2 7.5 2c-1.69 0-3.91.99-4.92 5.69C2 10.43 2 13.51 2 15v2c0 2.95 4.48 5 8.5 5 2.42 0 4.63-.74 6.03-2 3.02-.02 5.47-2.48 5.47-5.5S19.53 9 16.5 9m-.05 8.99h-.02c-.06 0-.13-.02-.2-.02l-.48-.04-.33.36C14.45 19.35 12.56 20 10.5 20 7.06 20 4 18.32 4 17v-2c0-1.42 0-4.36.54-6.89C5.12 5.39 6.12 4 7.5 4 8.33 4 9 4.67 9 5.5c0 .78-.62 1.44-1.41 1.49l-1.19.08.28 1.16c.2.84.31 1.8.31 2.78 0 .76-.06 1.5-.19 2.19l-.28 1.57 1.54-.43c1.24-.35 2.61-.43 3.99-.19l.86.15.26-.83c.46-1.47 1.8-2.45 3.32-2.45 1.93 0 3.5 1.57 3.5 3.5s-1.56 3.49-3.55 3.49Z" />
-    </svg>
-  );
-}
-
-export function CalendarIcon(props: IconProps) {
-  return (
-    <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
-      <path d="M19 4h-2V2h-2v2H9V2H7v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2M5 20V8h14V6v14z" />
-      <path d="M7 11h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2zm-8 4h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2z" />
-    </svg>
-  );
-}
-
 export function BookIcon(props: IconProps) {
   return (
     <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
@@ -43,7 +24,6 @@ export function BookIcon(props: IconProps) {
     </svg>
   );
 }
-
 export function CalendarWeekIcon(props: IconProps) {
   return (
     <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
@@ -52,7 +32,6 @@ export function CalendarWeekIcon(props: IconProps) {
     </svg>
   );
 }
-
 export function HistoryIcon(props: IconProps) {
   return (
     <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
@@ -61,7 +40,6 @@ export function HistoryIcon(props: IconProps) {
     </svg>
   );
 }
-
 export function LogoutIcon(props: IconProps) {
   return (
     <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
@@ -70,7 +48,6 @@ export function LogoutIcon(props: IconProps) {
     </svg>
   );
 }
-
 export function TargetIcon(props: IconProps) {
   return (
     <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
@@ -79,7 +56,6 @@ export function TargetIcon(props: IconProps) {
     </svg>
   );
 }
-
 export function UserIcon(props: IconProps) {
   return (
     <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
@@ -100,14 +76,6 @@ export function FilterIcon(props: IconProps) {
             <path d="M20 2H4c-.55 0-1 .45-1 1v2c0 .22.07.43.2.6L9 13.33V21a1 1 0 0 0 1 1c.15 0 .31-.04.45-.11l4-2A1 1 0 0 0 15 19v-5.67l5.8-7.73c.13-.17.2-.38.2-.6V3c0-.55-.45-1-1-1m-1 2.67-5.8 7.73c-.13.17-.2.38-.2.6v5.38l-2 1V13c0-.22-.07-.43-.2-.6L5 4.67V4h14z"/>
         </svg>
     )
-}
-export function CogIcon(props: IconProps) {
-    return (
-        <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
-            <path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4m0 6c-1.08 0-2-.92-2-2s.92-2 2-2 2 .92 2 2-.92 2-2 2" />
-            <path d="m20.42 13.4-.51-.29c.05-.37.08-.74.08-1.11s-.03-.74-.08-1.11l.51-.29c.96-.55 1.28-1.78.73-2.73l-1-1.73a2.006 2.006 0 0 0-2.73-.73l-.53.31c-.58-.46-1.22-.83-1.9-1.11v-.6c0-1.1-.9-2-2-2h-2c-1.1 0-2 .9-2 2v.6c-.67.28-1.31.66-1.9 1.11l-.53-.31c-.96-.55-2.18-.22-2.73.73l-1 1.73c-.55.96-.22 2.18.73 2.73l.51.29c-.05.37-.08.74-.08 1.11s.03.74.08 1.11l-.51.29c-.96.55-1.28 1.78-.73 2.73l1 1.73c.55.95 1.77 1.28 2.73.73l.53-.31c.58.46 1.22.83 1.9 1.11v.6c0 1.1.9 2 2 2h2c1.1 0 2-.9 2-2v-.6a8.7 8.7 0 0 0 1.9-1.11l.53.31c.95.55 2.18.22 2.73-.73l1-1.73c.55-.96.22-2.18-.73-2.73m-2.59-2.78c.11.45.17.92.17 1.38s-.06.92-.17 1.38a1 1 0 0 0 .47 1.11l1.12.65-1 1.73-1.14-.66c-.38-.22-.87-.16-1.19.14-.68.65-1.51 1.13-2.38 1.4-.42.13-.71.52-.71.96v1.3h-2v-1.3c0-.44-.29-.83-.71-.96-.88-.27-1.7-.75-2.38-1.4a1.01 1.01 0 0 0-1.19-.15l-1.14.66-1-1.73 1.12-.65c.39-.22.58-.68.47-1.11-.11-.45-.17-.92-.17-1.38s.06-.93.17-1.38A1 1 0 0 0 5.7 9.5l-1.12-.65 1-1.73 1.14.66c.38.22.87.16 1.19-.14.68-.65 1.51-1.13 2.38-1.4.42-.13.71-.52.71-.96v-1.3h2v1.3c0 .44.29.83.71.96.88.27 1.7.75 2.38 1.4.32.31.81.36 1.19.14l1.14-.66 1 1.73-1.12.65c-.39.22-.58.68-.47 1.11Z" />
-        </svg>
-    );
 }
 export function TrashIcon(props: IconProps) {
     return (
@@ -143,6 +111,20 @@ export function LightModeIcon(props: IconProps) {
     return (
         <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
             <path d="M12 17c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5m0-8c1.65 0 3 1.35 3 3s-1.35 3-3 3-3-1.35-3-3 1.35-3 3-3"></path><path d="M11 19h2v3h-2z"></path><path d="M11 2h2v3h-2z"></path><path d="M2 11h3v2H2z"></path><path d="M19 11h3v2h-3z"></path><path d="m5.64 19.78 1.06-1.06 1.06-1.06-.71-.71-.71-.71-1.06 1.06-1.06 1.06.71.71z"></path><path d="m17.66 7.76 1.06-1.06 1.06-1.06-.71-.71-.71-.71-1.06 1.06-1.06 1.06.71.71z"></path><path d="m6.34 7.76.71-.71.71-.71L6.7 5.28 5.64 4.22l-.71.71-.71.71L5.28 6.7z"></path><path d="m18.72 17.3-1.06-1.06-.71.71-.71.71 1.06 1.06 1.06 1.06.71-.71.71-.71z"></path>
+        </svg>
+    );
+}
+export function StarIcon(props: IconProps) {
+    return (
+        <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
+            <path d="m21.08 8.5-5.7-.45-2.47-5.46a.998.998 0 0 0-1.82 0L8.62 8.05l-5.7.45c-.4.03-.74.3-.87.68s-.02.8.28 1.06l4.54 4.08-1.83 6.4c-.12.4.03.84.37 1.08.34.25.8.26 1.14.02L12 18.19l5.45 3.63a.99.99 0 0 0 1.14-.02c.34-.25.49-.68.37-1.08l-1.83-6.4 4.54-4.08c.3-.27.41-.69.28-1.06-.13-.38-.47-.64-.87-.68m-5.75 4.76c-.28.26-.4.65-.29 1.02l1.25 4.38-3.74-2.49c-.17-.11-.36-.17-.55-.17s-.39.06-.55.17l-3.74 2.49 1.25-4.38c.1-.37 0-.76-.29-1.02L5.4 10.32 9.37 10c.36-.03.68-.25.83-.59L12 5.43l1.8 3.98c.15.33.47.56.83.59l3.97.32z"></path>
+        </svg>
+    );
+}
+export function StarFilledIcon(props: IconProps) {
+    return (
+        <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
+            <path d="m21.08 8.5-5.7-.45-2.47-5.46a.998.998 0 0 0-1.82 0L8.62 8.05l-5.7.45c-.4.03-.74.3-.87.68s-.02.8.28 1.06l4.54 4.08-1.83 6.4c-.12.4.03.84.37 1.08.34.25.8.26 1.14.02L12 18.19l5.45 3.63a.99.99 0 0 0 1.14-.02c.34-.25.49-.68.37-1.08l-1.83-6.4 4.54-4.08c.3-.27.41-.69.28-1.06-.13-.38-.47-.64-.87-.68Z"></path>
         </svg>
     );
 }

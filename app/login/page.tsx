@@ -2,6 +2,7 @@
 
 import React, { useState, useId, useRef } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 type Tab = "signin" | "signup";
 
@@ -178,6 +179,12 @@ export default function LoginPage() {
     return (
         <div className="login-page">
             <div className="login-header">
+                <Image
+                    src="/logo.png"
+                    alt="logo"
+                    width={75}
+                    height={75}
+                />
                 <span className="login-header-title">RepLog</span>
                 <span className="login-header-subtitle">Log your fitness journey</span>
             </div>

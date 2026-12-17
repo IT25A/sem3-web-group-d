@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { HomeIcon, DumbbellIcon, BookIcon, CalendarWeekIcon, HistoryIcon, TargetIcon, UserIcon, WorkoutIcon, DarkModeIcon, LightModeIcon, LogoutIcon } from "./icons";
 import { useTheme } from "../context/ThemeContext";
+import Image from "next/image";
 
 export default function Sidebar() {
   const [open, setOpen] = useState(false);
@@ -47,6 +48,12 @@ export default function Sidebar() {
 
       <aside className={`sidebar ${open ? "sidebar-open" : "sidebar-closed"}`}>
         <div className="sidebar-header">
+          <Image
+              src="/logo.png"
+              alt="logo"
+              width={50}
+              height={50}
+          />
           <h2 className="sidebar-title">RepLog</h2>
         </div>
         <nav className="sidebar-nav">

@@ -1,0 +1,68 @@
+.goal-card {
+  background: var(--color-surface-raised);
+  border-color: var(--color-border);
+}
+.goal-card-completed {
+  background: var(--color-surface-sunken);
+  border-color: var(--color-border-subtle);
+  opacity: 0.75;
+}
+.goal-badge-strength {
+  background: #eef2ff;
+  border-color: #c7d2fe;
+  color: #4338ca;
+  .dark & { background: rgb(79 70 229 / 0.15); border-color: #4338ca; color: #a5b4fc; }
+}
+.goal-badge-cardio {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+  .dark & { background: rgb(6 78 59 / 0.3); border-color: #047857; color: #6ee7b7; }
+}
+.goal-badge-body {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #b45309;
+  .dark & { background: rgb(120 53 15 / 0.3); border-color: #b45309; color: #fcd34d; }
+}
+.goal-badge-habit {
+  background: #f0f9ff;
+  border-color: #bae6fd;
+  color: #0369a1;
+  .dark & { background: rgb(12 74 110 / 0.3); border-color: #0369a1; color: #7dd3fc; }
+}
+
+/* ─── Progress slider ──────────────────────────────────────────────────────── */
+.progress-slider-track {
+  @apply relative w-full rounded-full cursor-pointer touch-none outline-none;
+  height: 6px;
+  background: var(--color-border);
+
+  &:focus-visible {
+    box-shadow: 0 0 0 3px var(--color-ring);
+  }
+
+  &:hover .progress-slider-thumb:not(.progress-slider-thumb-active) {
+    transform: scale(1.2);
+  }
+}
+.progress-slider-fill {
+  @apply absolute left-0 rounded-full pointer-events-none;
+  inset-block: 0;
+  background: var(--color-brand);
+  transition: width 0.08s linear;
+}
+.progress-slider-thumb {
+  @apply absolute top-1/2 rounded-full pointer-events-none;
+  width: 14px;
+  height: 14px;
+  background: var(--color-brand);
+  border: 2px solid var(--color-surface-raised);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+  translate: -50% -50%;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.progress-slider-thumb-active {
+  transform: scale(1.5);
+  box-shadow: 0 0 0 4px var(--color-brand-muted);
+}

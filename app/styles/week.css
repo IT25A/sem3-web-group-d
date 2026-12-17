@@ -1,0 +1,45 @@
+.week-day-card {
+  border-color: var(--color-border);
+  background: var(--color-surface-raised);
+}
+.week-day-card-today {
+  border-color: var(--color-brand-border);
+  background: var(--color-brand-muted);
+}
+.week-day-header-divider {
+  border-color: var(--color-border-subtle);
+}
+.week-day-header-divider-today {
+  border-color: var(--color-brand-border);
+  opacity: 0.4;
+}
+.week-day-label,
+.week-day-empty {
+  color: var(--color-text-faint);
+}
+.week-day-label-today {
+  color: var(--color-brand-text);
+}
+.week-legend-label,
+.week-summary-label{
+  color: var(--color-text-muted);
+}
+.week-summary-card {
+  border-color: var(--color-border);
+  background: var(--color-surface-raised);
+}
+.week-summary-value {
+  color: var(--color-text-primary);
+}
+.week-event-strength {
+  background: #ecfeff;
+  border-color: #a5f3fc;
+  color: #0e7490;
+  .dark & { background: rgb(22 78 99 / 0.3); border-color: #0e7490; color: #67e8f9; }
+}
+.week-event-cardio {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+  .dark & { background: rgb(6 78 59 / 0.3); border-color: #047857; color: #6ee7b7; }
+}
