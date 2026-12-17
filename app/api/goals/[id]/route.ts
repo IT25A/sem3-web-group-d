@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import db from "@/lib/db";
 
-const ALLOWED_FIELDS = ["title", "category", "targetValue", "currentValue", "unit", "deadline", "status"];
+const ALLOWED_FIELDS = ["title", "category", "targetValue", "currentValue", "unit", "deadline", "status", "completedAt"];
 
 function getUserId(req: NextRequest): number | null {
     const raw = req.cookies.get("session")?.value;

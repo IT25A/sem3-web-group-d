@@ -5,6 +5,7 @@ import Checkbox from "../../components/Checkbox";
 import Modal from "../../components/Modal";
 import { FilterIcon } from "../../components/icons";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 type Exercise = {
     id: string;
@@ -72,10 +73,13 @@ function useToggleSet() {
 }
 
 export default function ExercisesPage() {
+    const router = useRouter();
     const [exercises, setExercises] = useState<Exercise[]>([]);
     const [loading, setLoading] = useState(true);
+    const [favorites, setFavorites] = useState<Set<string>>(new Set());
     const [search, setSearch] = useState("");
     const [filterOpen, setFilterOpen] = useState(false);
+    const [showFavOnly, setShowFavOnly] = useState(false);
     const [bodyParts, toggleBodyPart, clearBodyParts] = useToggleSet();
     const [difficulties, toggleDifficulty, clearDifficulties] = useToggleSet();
     const [categories, toggleCategory, clearCategories] = useToggleSet();
@@ -88,9 +92,28 @@ export default function ExercisesPage() {
                 setExercises(data);
                 setLoading(false);
             });
+        fetch('/api/favorites')
+            .then((res) => res.json())
+            .then((ids: string[]) => setFavorites(new Set(ids)));
     }, []);
 
+    /** Toggelt eine Übung als Favorit und persistiert die Änderung via API. */
+    async function toggleFavorite(exerciseId: string) {
+        const isFav = favorites.has(exerciseId);
+        setFavorites(prev => {
+            const next = new Set(prev);
+            if (isFav) next.delete(exerciseId); else next.add(exerciseId);
+            return next;
+        });
+        await fetch('/api/favorites', {
+            method: isFav ? 'DELETE' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ exerciseId }),
+        });
+    }
+
     const filtered = exercises.filter((ex) => {
+        if (showFavOnly && !favorites.has(ex.id)) return false;
         if (search && !ex.name.toLowerCase().includes(search.toLowerCase())) return false;
         if (bodyParts.size > 0 && !bodyParts.has(ex.bodyPart)) return false;
         if (difficulties.size > 0 && !difficulties.has(ex.difficulty)) return false;
@@ -145,6 +168,13 @@ export default function ExercisesPage() {
                     >
                         <FilterIcon className="icon" />
                     </button>
+                    <button
+                        onClick={() => setShowFavOnly(prev => !prev)}
+                        aria-label="Show favourites only"
+                        className={`btn btn-md ${showFavOnly ? "btn-primary" : "btn-secondary"}`}
+                    >
+                        ★
+                    </button>
                 </div>
 
                 {loading ? (
@@ -159,7 +189,8 @@ export default function ExercisesPage() {
                                 <p className="px-5 py-8 text-sm text-gray-400 text-center">No exercises match the selected filters.</p>
                             ) : (
                                 filtered.map((ex, i) => (
-                                    <div key={ex.id} className={`flex items-center justify-between px-5 py-4 hover:bg-gray-750 dark:hover:bg-gray-700 transition-colors ${i === 0 ? "rounded-t-xl" : ""} ${i === filtered.length - 1 ? "rounded-b-xl" : ""}`}>
+                                    <div key={ex.id} onClick={() => router.push(`/pages/exercises/${ex.id}`)}
+                                        className={`flex items-center justify-between px-5 py-4 hover:bg-gray-750 dark:hover:bg-gray-700 transition-colors cursor-pointer ${i === 0 ? "rounded-t-xl" : ""} ${i === filtered.length - 1 ? "rounded-b-xl" : ""}`}>
                                         <div className="flex flex-col gap-0.5">
                                             <span className="text-sm font-medium text-gray-900 dark:text-white">{ex.name}</span>
                                             <span className="text-xs text-gray-400 dark:text-gray-500 capitalize">
@@ -171,6 +202,13 @@ export default function ExercisesPage() {
                                             <span className={`text-xs px-2 py-0.5 rounded-full font-medium capitalize ${DIFFICULTY_COLORS[ex.difficulty] ?? ""}`}>
                                                 {ex.difficulty}
                                             </span>
+                                            <button
+                                                onClick={(e) => { e.stopPropagation(); toggleFavorite(ex.id); }}
+                                                aria-label={favorites.has(ex.id) ? "Remove from favorites" : "Save to favorites"}
+                                                className="btn btn-icon btn-sm ml-2"
+                                            >
+                                                {favorites.has(ex.id) ? '★' : '☆'}
+                                            </button>
                                         </div>
                                     </div>
                                 ))
