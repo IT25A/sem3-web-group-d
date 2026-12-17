@@ -132,3 +132,17 @@ export function CheckmarkIcon(props: IconProps) {
         </svg>
     );
 }
+export function DarkModeIcon(props: IconProps) {
+    return (
+        <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
+            <path d="M20.71 13.51c-.78.23-1.58.35-2.38.35-4.52 0-8.2-3.68-8.2-8.2 0-.8.12-1.6.35-2.38a1.002 1.002 0 0 0-1.25-1.25A10.17 10.17 0 0 0 2 11.8C2 17.42 6.57 22 12.2 22c4.53 0 8.45-2.91 9.76-7.24a1.002 1.002 0 0 0-1.25-1.25M12.2 20C7.68 20 4 16.32 4 11.8a8.15 8.15 0 0 1 4.18-7.15c-.03.34-.05.68-.05 1.02 0 5.62 4.57 10.2 10.2 10.2.34 0 .68-.02 1.02-.05C17.93 18.38 15.23 20 12.2 20"></path>
+        </svg>
+    );
+}
+export function LightModeIcon(props: IconProps) {
+    return (
+        <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
+            <path d="M12 17c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5m0-8c1.65 0 3 1.35 3 3s-1.35 3-3 3-3-1.35-3-3 1.35-3 3-3"></path><path d="M11 19h2v3h-2z"></path><path d="M11 2h2v3h-2z"></path><path d="M2 11h3v2H2z"></path><path d="M19 11h3v2h-3z"></path><path d="m5.64 19.78 1.06-1.06 1.06-1.06-.71-.71-.71-.71-1.06 1.06-1.06 1.06.71.71z"></path><path d="m17.66 7.76 1.06-1.06 1.06-1.06-.71-.71-.71-.71-1.06 1.06-1.06 1.06.71.71z"></path><path d="m6.34 7.76.71-.71.71-.71L6.7 5.28 5.64 4.22l-.71.71-.71.71L5.28 6.7z"></path><path d="m18.72 17.3-1.06-1.06-.71.71-.71.71 1.06 1.06 1.06 1.06.71-.71.71-.71z"></path>
+        </svg>
+    );
+}

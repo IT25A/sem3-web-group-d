@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useId, useRef } from "react";
+import React, { useState, useId, useRef } from "react";
 import { useRouter } from "next/navigation";
 
 type Tab = "signin" | "signup";
@@ -42,8 +42,8 @@ function FieldRow({
     autoComplete?: string;
 }) {
     return (
-        <div className="flex flex-col gap-1">
-            <label htmlFor={id} className="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <div className="login-field">
+            <label htmlFor={id} className="login-field-label">
                 {label}
             </label>
             <input
@@ -53,14 +53,10 @@ function FieldRow({
                 onChange={(e) => onChange(e.target.value)}
                 placeholder={placeholder}
                 autoComplete={autoComplete}
-                className={`rounded-lg border px-4 py-2 text-sm bg-white dark:bg-gray-800 dark:text-white dark:scheme-dark placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors ${
-                    error
-                        ? "border-red-400 dark:border-red-500"
-                        : "border-gray-200 dark:border-gray-700"
-                }`}
+                className={`input${error ? " login-field-input-error" : ""}`}
             />
             {error && (
-                <p className="text-xs text-red-500 dark:text-red-400">{error}</p>
+                <p className="login-field-error">{error}</p>
             )}
         </div>
     );
@@ -68,10 +64,10 @@ function FieldRow({
 
 function Divider({ label }: { label: string }) {
     return (
-        <div className="flex items-center gap-3 my-1">
-            <div className="flex-1 h-px bg-gray-100 dark:bg-gray-700" />
-            <span className="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-widest">{label}</span>
-            <div className="flex-1 h-px bg-gray-100 dark:bg-gray-700" />
+        <div className="login-divider">
+            <div className="login-divider-line" />
+            <span className="login-divider-label">{label}</span>
+            <div className="login-divider-line" />
         </div>
     );
 }
@@ -124,7 +120,7 @@ export default function LoginPage() {
         return e;
     }
 
-    async function handleSubmit(e: React.FormEvent) {
+    async function handleSubmit(e: Parameters<NonNullable<React.ComponentProps<"form">["onSubmit"]>>[0]) {
         e.preventDefault();
         setServerError(null);
 
@@ -180,39 +176,33 @@ export default function LoginPage() {
     const id = (suffix: string) => `${uid}-${suffix}`;
 
     return (
-        <div className="min-h-screen flex flex-col items-center justify-center bg-zinc-50 dark:bg-gray-900 px-4 py-12">
-            <div className="mb-8 flex flex-col items-center gap-1">
-                <span className="text-2xl font-semibold text-gray-900 dark:text-white tracking-tight">RepLog</span>
-                <span className="text-sm text-gray-500 dark:text-gray-400">Log your fitness journey</span>
+        <div className="login-page">
+            <div className="login-header">
+                <span className="login-header-title">RepLog</span>
+                <span className="login-header-subtitle">Log your fitness journey</span>
             </div>
 
-            <div
-                ref={cardRef}
-                className="w-full max-w-md rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden"
-                style={{ boxShadow: "0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.06)" }}
-            >
+            <div ref={cardRef} className="login-card">
                 {/* Tab bar */}
-                <div className="flex border-b border-gray-200 dark:border-gray-700">
+                <div className="login-tabs">
                     {(["signin", "signup"] as Tab[]).map((t) => (
                         <button
                             key={t}
                             type="button"
                             onClick={() => switchTab(t)}
-                            className={`flex-1 py-3 text-sm font-medium transition-colors cursor-pointer ${
-                                tab === t
-                                    ? "text-indigo-600 dark:text-indigo-400 border-b-2 border-indigo-600 dark:border-indigo-400 -mb-px bg-white dark:bg-gray-800"
-                                    : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 bg-zinc-50 dark:bg-gray-900/40"
-                            }`}
+                            className={`login-tab${tab === t ? " login-tab-active" : ""}`}
                         >
                             {t === "signin" ? "Sign In" : "Sign Up"}
                         </button>
                     ))}
+                    <span className={`login-tab-indicator${tab === "signup" ? " login-tab-indicator-signup" : ""}`} />
                 </div>
 
                 {/* Form */}
-                <form onSubmit={handleSubmit} noValidate className="p-6 flex flex-col gap-4">
-                    {tab === "signin" ? (
-                        <>
+                <form onSubmit={handleSubmit} noValidate className="login-form">
+                    {/* Sign-in fields */}
+                    <div className={`login-form-panel${tab === "signin" ? " login-form-panel-active" : ""}`} inert={tab !== "signin" || undefined}>
+                        <div className="login-form-panel-inner">
                             <FieldRow
                                 label="Email"
                                 id={id("si-email")}
@@ -233,9 +223,12 @@ export default function LoginPage() {
                                 error={errors.password}
                                 autoComplete="current-password"
                             />
-                        </>
-                    ) : (
-                        <>
+                        </div>
+                    </div>
+
+                    {/* Sign-up fields */}
+                    <div className={`login-form-panel${tab === "signup" ? " login-form-panel-active" : ""}`} inert={tab !== "signup" || undefined}>
+                        <div className="login-form-panel-inner">
                             <FieldRow
                                 label="Name"
                                 id={id("su-name")}
@@ -307,14 +300,11 @@ export default function LoginPage() {
                                     error={errors.height}
                                 />
                             </div>
-                        </>
-                    )}
+                        </div>
+                    </div>
 
                     {serverError && (
-                        <p
-                            role="alert"
-                            className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg px-4 py-3"
-                        >
+                        <p role="alert" className="login-server-error">
                             {serverError}
                         </p>
                     )}
@@ -322,7 +312,7 @@ export default function LoginPage() {
                     <button
                         type="submit"
                         disabled={submitting}
-                        className="mt-1 w-full rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-sm font-medium py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 cursor-pointer"
+                        className="btn btn-primary mt-1 w-full"
                     >
                         {submitting
                             ? tab === "signin" ? "Signing in…" : "Creating account…"
