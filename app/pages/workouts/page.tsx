@@ -31,6 +31,8 @@ type ExerciseOption = {
     equipment: string;
 };
 
+const SESSION_KEY = 'replog_active_session';
+
 const BODY_PARTS = ["Back", "Cardio", "Chest", "Lower Arms", "Lower Legs", "Neck", "Shoulders", "Upper Arms", "Upper Legs", "Waist"];
 const DIFFICULTIES = ["beginner", "intermediate", "advanced"];
 const CATEGORIES = ["cardio", "flexibility", "plyometric", "strength"];
@@ -70,6 +72,16 @@ function FilterGroup({ title, options, selected, onToggle }: {
 export default function WorkoutsPage() {
     const router = useRouter();
     const [workouts, setWorkouts] = useState<Workout[]>([]);
+    const [activeWorkoutId] = useState<string | null>(() => {
+        try {
+            const saved = localStorage.getItem(SESSION_KEY);
+            if (saved) {
+                const session = JSON.parse(saved);
+                return session.workoutId ?? null;
+            }
+        } catch { /* ignore */ }
+        return null;
+    });
     const [modalOpen, setModalOpen] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [filterExpanded, setFilterExpanded] = useState(false);
@@ -104,8 +116,7 @@ export default function WorkoutsPage() {
         if (bodyParts.size > 0 && !bodyParts.has(e.bodyPart)) return false;
         if (difficulties.size > 0 && !difficulties.has(e.difficulty)) return false;
         if (categories.size > 0 && !categories.has(e.category)) return false;
-        if (equipment.size > 0 && !equipment.has(e.equipment)) return false;
-        return true;
+        return !(equipment.size > 0 && !equipment.has(e.equipment));
     });
 
     /** Fügt eine Übung zur Workout-Liste hinzu. Doppelte werden ignoriert. */
@@ -149,24 +160,6 @@ export default function WorkoutsPage() {
         fetch('/api/workouts').then(r => r.json()).then(setWorkouts);
     }
 
-    /** Löscht ein Workout per API und entfernt es aus dem lokalen State. */
-    async function deleteWorkout(id: number) {
-        await fetch(`/api/workouts/${id}`, { method: 'DELETE' });
-        setWorkouts(prev => prev.filter(w => w.id !== id));
-    }
-
-    /** Öffnet das Edit-Modal und lädt die bestehenden Übungen des Workouts. */
-    async function openEdit(w: Workout) {
-        setEditingId(w.id);
-        setWorkoutName(w.name);
-        setModalOpen(true);
-        const rows = await fetch(`/api/workouts/${w.id}`).then(r => r.json()) as { exerciseId: string; sets: number; reps: number; weight: number | null }[];
-        setExercises(rows.map(row => {
-            const ex = allExercises.find(e => e.id === row.exerciseId);
-            return { exerciseId: row.exerciseId, name: ex?.name ?? row.exerciseId, sets: row.sets, reps: row.reps, weight: row.weight };
-        }));
-    }
-
     return (
         <div className="page">
             <Sidebar />
@@ -192,49 +185,68 @@ export default function WorkoutsPage() {
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                            {workouts.map(w => (
-                                <div key={w.id}
-                                    className="group rounded-2xl border flex flex-col cursor-pointer transition-all"
-                                    style={{ background: "var(--color-surface-raised)", borderColor: "var(--color-border)" }}
-                                    onClick={() => router.push(`/pages/workouts/${w.id}`)}
-                                    onMouseEnter={e => {
-                                        e.currentTarget.style.borderColor = "var(--color-brand-border)";
-                                        e.currentTarget.style.boxShadow = "0 4px 20px rgb(0 0 0 / 0.08)";
-                                    }}
-                                    onMouseLeave={e => {
-                                        e.currentTarget.style.borderColor = "var(--color-border)";
-                                        e.currentTarget.style.boxShadow = "";
-                                    }}>
+                            {workouts.map(w => {
+                                const isActive = activeWorkoutId === String(w.id);
+                                return (
+                                    <div key={w.id}
+                                        className="group rounded-2xl border flex flex-col cursor-pointer transition-all"
+                                        style={{ background: "var(--color-surface-raised)", borderColor: isActive ? "var(--color-brand-border)" : "var(--color-border)" }}
+                                        onClick={() => router.push(`/pages/workouts/${w.id}`)}
+                                        onMouseEnter={e => {
+                                            e.currentTarget.style.borderColor = "var(--color-brand-border)";
+                                            e.currentTarget.style.boxShadow = "0 4px 20px rgb(0 0 0 / 0.08)";
+                                        }}
+                                        onMouseLeave={e => {
+                                            e.currentTarget.style.borderColor = isActive ? "var(--color-brand-border)" : "var(--color-border)";
+                                            e.currentTarget.style.boxShadow = "";
+                                        }}>
 
-                                    <div className="flex flex-col gap-2 p-5 flex-1">
-                                        <span className="text-base font-semibold leading-snug" style={{ color: "var(--color-text-primary)" }}>
-                                            {w.name}
-                                        </span>
-                                        <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>
-                                            {w.exerciseCount} exercise{w.exerciseCount !== 1 ? "s" : ""}
-                                        </span>
-                                        <span className="text-xs mt-auto pt-2" style={{ color: "var(--color-text-faint)" }}>
-                                            {new Date(w.createdAt).toLocaleDateString("de-DE", { day: "2-digit", month: "short", year: "numeric" })}
-                                        </span>
-                                    </div>
+                                        <div className="flex flex-col gap-2 p-5 flex-1">
+                                            <div className="flex items-center gap-2">
+                                                <span className="text-base font-semibold leading-snug" style={{ color: "var(--color-text-primary)" }}>
+                                                    {w.name}
+                                                </span>
+                                                {isActive && (
+                                                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full shrink-0"
+                                                        style={{ background: "var(--color-brand-muted)", color: "var(--color-brand-text)" }}>
+                                                        Active
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>
+                                                {w.exerciseCount} exercise{w.exerciseCount !== 1 ? "s" : ""}
+                                            </span>
+                                            <span className="text-xs mt-auto pt-2" style={{ color: "var(--color-text-faint)" }}>
+                                                {new Date(w.createdAt).toLocaleDateString("de-DE", { day: "2-digit", month: "short", year: "numeric" })}
+                                            </span>
+                                        </div>
 
-                                    <div className="flex items-center gap-1 px-4 py-3 border-t"
-                                        style={{ borderColor: "var(--color-border)" }}>
-                                        <button
-                                            onClick={(e) => { e.stopPropagation(); router.push(`/pages/log?workoutId=${w.id}`); }}
-                                            className="btn btn-primary btn-sm flex-1">
-                                            Start
-                                        </button>
+                                        <div className="flex items-center gap-1 px-4 py-3 border-t"
+                                            style={{ borderColor: "var(--color-border)" }}>
+                                            {isActive ? (
+                                                <button
+                                                    onClick={(e) => { e.stopPropagation(); router.push(`/pages/log?workoutId=${w.id}`); }}
+                                                    className="btn btn-primary btn-sm flex-1">
+                                                    Open
+                                                </button>
+                                            ) : (
+                                                <button
+                                                    onClick={(e) => { e.stopPropagation(); router.push(`/pages/log?workoutId=${w.id}`); }}
+                                                    className="btn btn-secondary btn-sm flex-1">
+                                                    Start
+                                                </button>
+                                            )}
+                                        </div>
                                     </div>
-                                </div>
-                            ))}
+                                );
+                            })}
                         </div>
                     )}
                 </div>
             </main>
 
             <Modal isOpen={modalOpen} onCloseAction={() => { setModalOpen(false); setEditingId(null); setWorkoutName(""); setExercises([]); }} title={editingId ? "Edit Workout" : "New Workout"}>
-                <div className="flex flex-col gap-5 w-[760px]" style={{ maxHeight: "80vh" }}>
+                <div className="flex flex-col gap-5 w-190" style={{ maxHeight: "80vh" }}>
 
                     <input
                         className="input"

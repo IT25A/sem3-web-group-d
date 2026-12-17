@@ -43,3 +43,85 @@
   color: #047857;
   .dark & { background: rgb(6 78 59 / 0.3); border-color: #047857; color: #6ee7b7; }
 }
+
+/* Modal */
+.week-modal-body {
+  @apply flex flex-col gap-5 w-80;
+}
+
+.week-modal-empty {
+  @apply text-xs text-center px-4;
+  color: var(--color-text-faint);
+}
+
+.week-modal-label {
+  @apply text-xs uppercase font-bold;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  letter-spacing: 0.075em;
+}
+
+.week-modal-workout-list {
+  @apply flex flex-col overflow-y-auto max-h-56 rounded-xl;
+  border-color: var(--color-border);
+  background: var(--color-surface-raised);
+  border-width: 1px;
+}
+
+.week-modal-workout-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  text-align: left;
+  transition: background-color 0.1s;
+  color: var(--color-text-primary);
+  background: var(--color-surface-raised);
+}
+.week-modal-workout-item:hover {
+  background: var(--color-surface-sunken);
+}
+.week-modal-workout-item-selected {
+  background: var(--color-brand-muted);
+  color: var(--color-brand-text);
+}
+.week-modal-workout-item-selected:hover {
+  background: var(--color-brand-muted);
+}
+
+.week-modal-workout-count {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  margin-left: 0.5rem;
+  flex-shrink: 0;
+}
+
+.week-modal-footer {
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  padding-top: 0.25rem;
+}
+
+/* Event card remove button */
+.week-event-remove {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  opacity: 0;
+  transition: opacity 0.15s;
+  font-size: 0.75rem;
+  line-height: 1;
+  width: 1rem;
+  height: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.25rem;
+  color: var(--color-text-faint);
+}
+.week-event-wrap:hover .week-event-remove {
+  opacity: 1;
+}

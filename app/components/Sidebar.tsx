@@ -3,7 +3,7 @@
 import React, { useState, useRef, type SVGProps, type JSX } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { HomeIcon, DumbbellIcon, BookIcon, CalendarWeekIcon, HistoryIcon, TargetIcon, UserIcon, WorkoutIcon, DarkModeIcon, LightModeIcon, LogoutIcon } from "./icons";
+import { HomeIcon, DumbbellIcon, CalendarWeekIcon, HistoryIcon, TargetIcon, UserIcon, WorkoutIcon, DarkModeIcon, LightModeIcon, LogoutIcon } from "./icons";
 import { useTheme } from "../context/ThemeContext";
 import Image from "next/image";
 
@@ -62,7 +62,6 @@ export default function Sidebar() {
               { href: "/", label: "Dashboard", Icon: HomeIcon },
               { href: "/pages/exercises", label: "Exercises", Icon: DumbbellIcon },
               { href: "/pages/workouts", label: "Workouts", Icon: WorkoutIcon },
-              { href: "/pages/log", label: "Logs", Icon: BookIcon },
               { href: "/pages/history", label: "History", Icon: HistoryIcon },
               { href: "/pages/week", label: "Week", Icon: CalendarWeekIcon },
               { href: "/pages/goals", label: "Goals", Icon: TargetIcon },

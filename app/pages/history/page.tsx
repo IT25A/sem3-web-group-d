@@ -11,10 +11,13 @@ type WorkoutLog = {
 type Goal = {
     id: number;
     title: string;
-    category: string;
-    status: string;
     completedAt: string | null;
+    status: string;
 };
+
+type Entry =
+    | { kind: 'workout'; id: number; name: string; completedAt: string }
+    | { kind: 'goal';    id: number; name: string; completedAt: string };
 
 export default function HistoryPage() {
     const [logs, setLogs] = useState<WorkoutLog[]>([]);
@@ -24,6 +27,9 @@ export default function HistoryPage() {
     useEffect(() => {
         const d = new Date();
         setCurrent(new Date(d.getFullYear(), d.getMonth(), 1));
+    }, []);
+
+    useEffect(() => {
         Promise.all([
             fetch('/api/workout-logs').then(r => r.json()),
             fetch('/api/goals').then(r => r.json()),
@@ -37,103 +43,79 @@ export default function HistoryPage() {
 
     const year = current.getFullYear();
     const month = current.getMonth();
-    const firstDay = new Date(year, month, 1).getDay();
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-    const logsByDate: Record<string, WorkoutLog[]> = {};
-    logs.forEach(log => {
-        const key = log.completedAt.slice(0, 10);
-        if (!logsByDate[key]) logsByDate[key] = [];
-        logsByDate[key].push(log);
-    });
+    const inMonth = (iso: string) => {
+        const d = new Date(iso);
+        return d.getFullYear() === year && d.getMonth() === month;
+    };
 
-    const goalsByDate: Record<string, Goal[]> = {};
-    goals.forEach(goal => {
-        const key = goal.completedAt!.slice(0, 10);
-        if (!goalsByDate[key]) goalsByDate[key] = [];
-        goalsByDate[key].push(goal);
-    });
+    const entries: Entry[] = [
+        ...logs.filter(l => inMonth(l.completedAt)).map(l => ({
+            kind: 'workout' as const,
+            id: l.id,
+            name: l.workoutName,
+            completedAt: l.completedAt,
+        })),
+        ...goals.filter(g => inMonth(g.completedAt!)).map(g => ({
+            kind: 'goal' as const,
+            id: g.id,
+            name: g.title,
+            completedAt: g.completedAt!,
+        })),
+    ].sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime());
 
-    const cells: (number | null)[] = [
-        ...Array(firstDay).fill(null),
-        ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
-    ];
-    while (cells.length % 7 !== 0) cells.push(null);
-
-    const monthName = current.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+    const monthName = current.toLocaleDateString("en-US", { month: "long", year: "numeric" });
 
     return (
         <div className="page">
             <Sidebar />
             <main className="page-content">
-                <div className="w-full max-w-3xl">
+                <div className="w-full max-w-2xl">
                     <h1 className="page-title">History</h1>
 
-                    <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center justify-between mb-6">
                         <button className="btn btn-secondary btn-sm"
                             onClick={() => setCurrent(new Date(year, month - 1, 1))}>
-                            ← Vorheriger
+                            ←
                         </button>
-                        <span className="text-sm font-semibold capitalize" style={{ color: "var(--color-text-primary)" }}>
+                        <span className="text-sm font-semibold" style={{ color: "var(--color-text-primary)" }}>
                             {monthName}
                         </span>
                         <button className="btn btn-secondary btn-sm"
                             onClick={() => setCurrent(new Date(year, month + 1, 1))}>
-                            Nächster →
+                            →
                         </button>
                     </div>
 
-                    <div className="flex gap-4 mb-4">
-                        <div className="flex items-center gap-1.5">
-                            <span className="w-2.5 h-2.5 rounded-sm" style={{ background: "var(--color-brand)" }} />
-                            <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>Workout</span>
+                    {entries.length === 0 ? (
+                        <div className="flex items-center justify-center rounded-2xl border border-dashed py-16"
+                            style={{ borderColor: "var(--color-border)" }}>
+                            <p className="text-sm" style={{ color: "var(--color-text-faint)" }}>Nothing logged this month.</p>
                         </div>
-                        <div className="flex items-center gap-1.5">
-                            <span className="w-2.5 h-2.5 rounded-sm" style={{ background: "#16a34a" }} />
-                            <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>Goal erreicht</span>
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-7 mb-1">
-                        {["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"].map(d => (
-                            <div key={d} className="text-xs text-center py-1 font-medium"
-                                style={{ color: "var(--color-text-faint)" }}>{d}</div>
-                        ))}
-                    </div>
-
-                    <div className="grid grid-cols-7 gap-1">
-                        {cells.map((day, i) => {
-                            if (!day) return <div key={i} />;
-                            const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                            const dayLogs = logsByDate[key] ?? [];
-                            const dayGoals = goalsByDate[key] ?? [];
-                            const isToday = new Date().toISOString().slice(0, 10) === key;
-                            return (
-                                <div key={i} className="rounded-lg border p-1.5 flex flex-col gap-1"
-                                    style={{
-                                        minHeight: "4.5rem",
-                                        borderColor: isToday ? "var(--color-brand-border)" : "var(--color-border)",
-                                        background: isToday ? "var(--color-brand-muted)" : "var(--color-surface-raised)",
-                                    }}>
-                                    <span className="text-xs font-medium" style={{ color: isToday ? "var(--color-brand-text)" : "var(--color-text-muted)" }}>
-                                        {day}
+                    ) : (
+                        <div className="flex flex-col gap-3">
+                            {entries.map(entry => (
+                                <div key={`${entry.kind}-${entry.id}`}
+                                    className="rounded-2xl border px-5 py-4 flex items-center justify-between gap-4"
+                                    style={{ background: "var(--color-surface-raised)", borderColor: "var(--color-border)" }}>
+                                    <span className="text-sm font-medium truncate" style={{ color: "var(--color-text-primary)" }}>
+                                            {entry.name}
+                                        </span>
+                                    <div className="flex items-center gap-3 min-w-0">
+                                        <span className="text-xs font-semibold px-2 py-0.5 rounded-full shrink-0"
+                                              style={entry.kind === 'workout'
+                                                  ? { background: "var(--color-brand-muted)", color: "var(--color-brand-text)" }
+                                                  : { background: "color-mix(in srgb, #16a34a 15%, transparent)", color: "#16a34a" }}>
+                                            {entry.kind === 'workout' ? 'Workout' : 'Goal'}
+                                        </span>
+                                        <span className="text-xs shrink-0" style={{ color: "var(--color-text-muted)" }}>
+                                        {new Date(entry.completedAt).toLocaleDateString("en-US", { day: "numeric", month: "short" })}
                                     </span>
-                                    {dayLogs.map(log => (
-                                        <span key={log.id} className="text-xs px-1.5 py-0.5 rounded leading-tight"
-                                            style={{ background: "var(--color-brand-muted)", color: "var(--color-brand-text)", wordBreak: "break-word" }}>
-                                            {log.workoutName}
-                                        </span>
-                                    ))}
-                                    {dayGoals.map(goal => (
-                                        <span key={goal.id} className="text-xs px-1.5 py-0.5 rounded leading-tight"
-                                            style={{ background: "color-mix(in srgb, #16a34a 15%, transparent)", color: "#16a34a", wordBreak: "break-word" }}>
-                                            {goal.title}
-                                        </span>
-                                    ))}
+                                    </div>
                                 </div>
-                            );
-                        })}
-                    </div>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </main>
         </div>

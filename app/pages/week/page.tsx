@@ -3,48 +3,95 @@
 import { startTransition, useEffect, useState } from "react";
 import Sidebar from "../../components/Sidebar";
 import SummaryCards from "../../components/SummaryCards";
+import Modal from "../../components/Modal";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
+type Weekday = (typeof WEEKDAYS)[number];
 
-const SAMPLE_EVENTS: Record<string, { time: string; title: string; type: "strength" | "cardio" }[]> = {
-  Mon: [{ time: "07:00", title: "Upper Body Strength", type: "strength" }],
-  Tue: [{ time: "18:00", title: "5K Run", type: "cardio" }],
-  Wed: [{ time: "06:30", title: "Pull Day", type: "strength" }, { time: "12:00", title: "Core Circuit", type: "strength" }],
-  Thu: [],
-  Fri: [{ time: "07:30", title: "Push Day", type: "strength" }],
-  Sat: [],
-  Sun: [],
+type WeekEvent = { workoutId: number; title: string };
+type WeekSchedule = Record<Weekday, WeekEvent[]>;
+type Workout = { id: number; name: string; exerciseCount: number };
+
+const EMPTY_SCHEDULE: WeekSchedule = {
+  Mon: [], Tue: [], Wed: [], Thu: [], Fri: [], Sat: [], Sun: [],
 };
 
-const TYPE_STYLES = {
-  strength: "week-event-strength",
-  cardio:   "week-event-cardio",
-};
-
-function getTodayLabel(): (typeof WEEKDAYS)[number] | null {
+function getTodayLabel(): Weekday | null {
   const jsDay = new Date().getDay();
-  const map: Record<number, (typeof WEEKDAYS)[number]> = {
+  const map: Record<number, Weekday> = {
     1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat", 0: "Sun",
   };
   return map[jsDay] ?? null;
 }
 
+function loadSchedule(): WeekSchedule {
+  try {
+    const raw = localStorage.getItem("weekSchedule");
+    if (raw) return { ...EMPTY_SCHEDULE, ...JSON.parse(raw) };
+  } catch {}
+  return { ...EMPTY_SCHEDULE };
+}
+
+function saveSchedule(schedule: WeekSchedule) {
+  localStorage.setItem("weekSchedule", JSON.stringify(schedule));
+}
+
 export default function YourWeekPage() {
-  const [todayLabel, setTodayLabel] = useState<(typeof WEEKDAYS)[number] | null>(null);
+  const [todayLabel, setTodayLabel] = useState<Weekday | null>(null);
+  const [schedule, setSchedule] = useState<WeekSchedule>(EMPTY_SCHEDULE);
+  const [workouts, setWorkouts] = useState<Workout[]>([]);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [selectedDay, setSelectedDay] = useState<Weekday>("Mon");
+  const [selectedWorkoutId, setSelectedWorkoutId] = useState<number | null>(null);
 
   useEffect(() => {
     startTransition(() => {
       setTodayLabel(getTodayLabel());
+      setSchedule(loadSchedule());
     });
+    fetch("/api/workouts")
+      .then((r) => r.json())
+      .then((data) => Array.isArray(data) && setWorkouts(data));
   }, []);
+
+  function openModal() {
+    setSelectedDay(todayLabel ?? "Mon");
+    setSelectedWorkoutId(workouts[0]?.id ?? null);
+    setModalOpen(true);
+  }
+
+  function addWorkout() {
+    if (!selectedWorkoutId) return;
+    const workout = workouts.find((w) => w.id === selectedWorkoutId);
+    if (!workout) return;
+    const updated: WeekSchedule = {
+      ...schedule,
+      [selectedDay]: [
+        ...schedule[selectedDay],
+        { workoutId: workout.id, title: workout.name },
+      ],
+    };
+    setSchedule(updated);
+    saveSchedule(updated);
+    setModalOpen(false);
+  }
+
+  function removeEvent(day: Weekday, index: number) {
+    const updated: WeekSchedule = {
+      ...schedule,
+      [day]: schedule[day].filter((_, i) => i !== index),
+    };
+    setSchedule(updated);
+    saveSchedule(updated);
+  }
 
   const days = WEEKDAYS.map((label) => ({
     label,
     isToday: label === todayLabel,
-    events: SAMPLE_EVENTS[label] ?? [],
+    events: schedule[label] ?? [],
   }));
 
-  const totalWorkouts = Object.values(SAMPLE_EVENTS).flat().length;
+  const totalWorkouts = WEEKDAYS.reduce((sum, d) => sum + schedule[d].length, 0);
 
   return (
     <div className="page">
@@ -58,23 +105,7 @@ export default function YourWeekPage() {
               <h1 className="page-title mb-0">Your Week</h1>
               <p className="page-subtitle mb-0">Plan and review your weekly training schedule.</p>
             </div>
-            <button className="btn btn-primary shrink-0">Add workout</button>
-          </div>
-
-          {/* Legend + Add workout */}
-          <div className="flex items-center justify-between mb-5">
-            <div className="flex items-center gap-4">
-              {(["strength", "cardio"] as const).map((type) => (
-                <div key={type} className="flex items-center gap-1.5">
-                  <span className={`w-2 h-2 rounded-full border ${
-                    type === "strength"
-                      ? "week-event-strength"
-                      : "week-event-cardio"
-                  }`} />
-                  <span className="week-legend-label text-xs capitalize">{type}</span>
-                </div>
-              ))}
-            </div>
+            <button className="btn btn-primary shrink-0" onClick={openModal}>Add workout</button>
           </div>
 
           {/* Calendar grid */}
@@ -83,22 +114,14 @@ export default function YourWeekPage() {
               {days.map(({ label, isToday, events }) => (
                 <div
                   key={label}
-                  className={`flex flex-col rounded-xl border transition-colors ${
-                    isToday ? "week-day-card-today" : "week-day-card"
-                  }`}
+                  className={`flex flex-col rounded-xl border transition-colors ${isToday ? "week-day-card-today" : "week-day-card"}`}
                 >
-                  {/* Day header */}
-                  <div className={`flex flex-row gap-2 px-3 pt-3 pb-2 border-b ${
-                    isToday ? "week-day-header-divider-today" : "week-day-header-divider"
-                  }`}>
-                    <p className={`text-xs font-semibold uppercase tracking-widest ${
-                      isToday ? "week-day-label-today" : "week-day-label"
-                    }`}>
+                  <div className={`flex flex-row gap-2 px-3 pt-3 pb-2 border-b ${isToday ? "week-day-header-divider-today" : "week-day-header-divider"}`}>
+                    <p className={`text-xs font-semibold uppercase tracking-widest ${isToday ? "week-day-label-today" : "week-day-label"}`}>
                       {label}
                     </p>
                   </div>
 
-                  {/* Events */}
                   <div className="flex flex-col gap-1.5 p-2 flex-1 min-h-30">
                     {events.length === 0 ? (
                       <div className="flex items-center justify-center h-full">
@@ -106,13 +129,16 @@ export default function YourWeekPage() {
                       </div>
                     ) : (
                       events.map((event, i) => (
-                        <button
-                          key={i}
-                          className={`w-full text-left rounded-lg border px-2 py-1.5 transition-opacity ${TYPE_STYLES[event.type]}`}
-                        >
-                          <p className="text-xs font-medium leading-tight">{event.title}</p>
-                          <p className="text-xs opacity-60 mt-0.5">{event.time}</p>
-                        </button>
+                        <div key={i} className="week-event-strength week-event-wrap w-full rounded-lg border px-2 py-1.5 relative">
+                          <p className="text-xs font-medium leading-tight pr-4">{event.title}</p>
+                          <button
+                            onClick={() => removeEvent(label, i)}
+                            aria-label="Remove"
+                            className="week-event-remove"
+                          >
+                            ×
+                          </button>
+                        </div>
                       ))
                     )}
                   </div>
@@ -131,6 +157,60 @@ export default function YourWeekPage() {
           </div>
         </div>
       </main>
+
+      <Modal isOpen={modalOpen} onCloseAction={() => setModalOpen(false)} title="Add workout to week">
+        <div className="week-modal-body">
+          {workouts.length === 0 ? (
+            <p className="week-modal-empty">
+              No workouts yet. Create one first on the Workouts page.
+            </p>
+          ) : (
+            <>
+              <div className="flex flex-col gap-1.5">
+                <label className="week-modal-label">Day</label>
+                <div className="grid grid-cols-7 gap-1">
+                  {WEEKDAYS.map((day) => (
+                    <button
+                      key={day}
+                      onClick={() => setSelectedDay(day)}
+                      className={`btn btn-sm rounded-lg py-2 text-xs font-semibold transition-colors ${selectedDay === day ? "btn-primary" : "btn-secondary"}`}
+                    >
+                      {day}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="week-modal-label">Workout</label>
+                <div className="week-modal-workout-list">
+                  {workouts.map((w) => (
+                    <button
+                      key={w.id}
+                      onClick={() => setSelectedWorkoutId(w.id)}
+                      className={`week-modal-workout-item ${selectedWorkoutId === w.id ? "week-modal-workout-item-selected" : ""}`}
+                    >
+                      <span className="font-medium">{w.name}</span>
+                      <span className="week-modal-workout-count">{w.exerciseCount} ex.</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="week-modal-footer">
+                <button className="btn btn-secondary btn-sm mt-3" onClick={() => setModalOpen(false)}>Cancel</button>
+                <button
+                  className="btn btn-primary btn-sm mt-3"
+                  onClick={addWorkout}
+                  disabled={!selectedWorkoutId}
+                >
+                  Add to {selectedDay}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </Modal>
     </div>
   );
 }

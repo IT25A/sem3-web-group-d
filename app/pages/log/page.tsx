@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, Suspense } from "react";
+import { useEffect, useRef, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Sidebar from "../../components/Sidebar";
 
@@ -30,30 +30,31 @@ function formatTime(s: number) {
     return `${m}:${sec}`;
 }
 
+function loadSession(workoutId: string | null): { workoutName: string; exercises: LogExercise[]; seconds: number } | null {
+    try {
+        const saved = localStorage.getItem(SESSION_KEY);
+        if (!saved) return null;
+        const session: SavedSession = JSON.parse(saved);
+        if (!workoutId || session.workoutId === workoutId) return session;
+    } catch { /* ignore */ }
+    return null;
+}
+
 function LogPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const workoutId = searchParams.get('workoutId');
 
-    const [workoutName, setWorkoutName] = useState("Workout");
-    const [exercises, setExercises] = useState<LogExercise[]>([]);
-    const [seconds, setSeconds] = useState(0);
-    const [loading, setLoading] = useState(true);
+    const restored = loadSession(workoutId);
+
+    const [workoutName, setWorkoutName] = useState(restored?.workoutName ?? "Workout");
+    const [exercises, setExercises] = useState<LogExercise[]>(restored?.exercises ?? []);
+    const [seconds, setSeconds] = useState(restored?.seconds ?? 0);
+    const [loading, setLoading] = useState(!restored && !!workoutId);
+    const finished = useRef(false);
 
     useEffect(() => {
-        const saved = localStorage.getItem(SESSION_KEY);
-        if (saved) {
-            const session: SavedSession = JSON.parse(saved);
-            if (!workoutId || session.workoutId === workoutId) {
-                setWorkoutName(session.workoutName);
-                setExercises(session.exercises);
-                setSeconds(session.seconds);
-                setLoading(false);
-                return;
-            }
-        }
-
-        if (!workoutId) { setLoading(false); return; }
+        if (restored || !workoutId) return;
 
         fetch('/api/workouts')
             .then(r => r.json())
@@ -66,27 +67,30 @@ function LogPage() {
             fetch(`/api/workouts/${workoutId}`).then(r => r.json()),
             fetch('/api/exercises').then(r => r.json()),
         ]).then(([rows, allExercises]: [{ exerciseId: string; sets: number; reps: number; weight: number | null }[], { id: string; name: string; caloriesPerMinute?: number }[]]) => {
-            const exs = rows.map(row => ({
+            setExercises(rows.map(row => ({
                 exerciseId: row.exerciseId,
                 name: allExercises.find(e => e.id === row.exerciseId)?.name ?? row.exerciseId,
                 sets: Array.from({ length: row.sets }, () => ({ done: false })),
                 reps: row.reps,
                 weight: row.weight,
                 caloriesPerMinute: allExercises.find(e => e.id === row.exerciseId)?.caloriesPerMinute,
-            }));
-            setExercises(exs);
+            })));
             setLoading(false);
         });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [workoutId]);
 
     useEffect(() => {
         if (loading || exercises.length === 0) return;
-        const interval = setInterval(() => setSeconds(s => s + 1), 1000);
+        const interval = setInterval(() => {
+            if (finished.current) { clearInterval(interval); return; }
+            setSeconds(s => s + 1);
+        }, 1000);
         return () => clearInterval(interval);
     }, [loading, exercises.length]);
 
     useEffect(() => {
-        if (loading || exercises.length === 0 || !workoutId) return;
+        if (finished.current || loading || exercises.length === 0 || !workoutId) return;
         const session: SavedSession = { workoutId, workoutName, exercises, seconds };
         localStorage.setItem(SESSION_KEY, JSON.stringify(session));
     }, [exercises, seconds, workoutId, workoutName, loading]);
@@ -102,6 +106,7 @@ function LogPage() {
 
     /** Speichert das abgeschlossene Workout als Log-Eintrag, löscht die Session und navigiert zurück. */
     async function finishWorkout() {
+        finished.current = true;
         await fetch('/api/workout-logs', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -126,25 +131,42 @@ function LogPage() {
     const totalCalPerMin = exercises.reduce((sum, ex) => sum + (ex.caloriesPerMinute ?? 0), 0);
     const estimatedCal = Math.round(totalCalPerMin * (seconds / 60));
 
-    const savedSession = typeof window !== 'undefined' ? localStorage.getItem(SESSION_KEY) : null;
-    const hasActiveSession = !workoutId && savedSession;
+    if (loading) {
+        return (
+            <div className="page">
+                <Sidebar />
+                <main className="page-content">
+                    <p className="text-sm" style={{ color: "var(--color-text-faint)" }}>Loading…</p>
+                </main>
+            </div>
+        );
+    }
+
+    if (!workoutId && exercises.length === 0) {
+        return (
+            <div className="page">
+                <Sidebar />
+                <main className="page-content">
+                    <h1 className="page-title">Active Workout</h1>
+                    <p className="text-sm" style={{ color: "var(--color-text-faint)" }}>
+                        No workout running. Go to Workouts and click Start.
+                    </p>
+                </main>
+            </div>
+        );
+    }
 
     return (
         <div className="page">
             <Sidebar />
             <main className="page-content">
                 <div className="w-full max-w-5xl">
-                    {!workoutId && !hasActiveSession ? (
-                        <>
-                            <h1 className="page-title">Log</h1>
-                            <p className="text-sm" style={{ color: "var(--color-text-faint)" }}>
-                                No workout started. Go to Workouts and click Start.
-                            </p>
-                        </>
-                    ) : (
-                    <>
                     <div className="flex items-center justify-between mb-6">
                         <div>
+                            <button onClick={() => router.push('/pages/workouts')}
+                                className="btn btn-secondary btn-sm mb-2">
+                                ← Workouts
+                            </button>
                             <h1 className="page-title mb-0">{workoutName}</h1>
                             <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>
                                 {doneSets} / {totalSets} sets done
@@ -214,8 +236,6 @@ function LogPage() {
                             </div>
                         </div>
                     </div>
-                    </>
-                    )}
                 </div>
             </main>
         </div>
