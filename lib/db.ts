@@ -71,6 +71,16 @@ db.exec(`
     )
 `);
 
+db.exec(`
+    CREATE TABLE IF NOT EXISTS week_schedule (
+        id        INTEGER PRIMARY KEY AUTOINCREMENT,
+        userId    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        day       TEXT    NOT NULL,
+        workoutId INTEGER NOT NULL,
+        title     TEXT    NOT NULL
+    )
+`);
+
 try { db.exec(`ALTER TABLE goals ADD COLUMN completedAt TEXT`); } catch {}
 try { db.exec(`ALTER TABLE users ADD COLUMN avatarUrl TEXT`); } catch {}
 export default db;

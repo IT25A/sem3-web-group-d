@@ -24,16 +24,23 @@ function getTodayLabel(): Weekday | null {
   return map[jsDay] ?? null;
 }
 
-function loadSchedule(): WeekSchedule {
+async function fetchSchedule(): Promise<WeekSchedule> {
   try {
-    const raw = localStorage.getItem("weekSchedule");
-    if (raw) return { ...EMPTY_SCHEDULE, ...JSON.parse(raw) };
-  } catch {}
-  return { ...EMPTY_SCHEDULE };
+    const res = await fetch("/api/week-schedule");
+    if (!res.ok) return { ...EMPTY_SCHEDULE };
+    const data = await res.json();
+    return { ...EMPTY_SCHEDULE, ...data };
+  } catch {
+    return { ...EMPTY_SCHEDULE };
+  }
 }
 
-function saveSchedule(schedule: WeekSchedule) {
-  localStorage.setItem("weekSchedule", JSON.stringify(schedule));
+async function persistSchedule(schedule: WeekSchedule) {
+  await fetch("/api/week-schedule", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(schedule),
+  });
 }
 
 export default function YourWeekPage() {
@@ -45,10 +52,8 @@ export default function YourWeekPage() {
   const [selectedWorkoutId, setSelectedWorkoutId] = useState<number | null>(null);
 
   useEffect(() => {
-    startTransition(() => {
-      setTodayLabel(getTodayLabel());
-      setSchedule(loadSchedule());
-    });
+    startTransition(() => setTodayLabel(getTodayLabel()));
+    fetchSchedule().then((s) => setSchedule(s));
     fetch("/api/workouts")
       .then((r) => r.json())
       .then((data) => Array.isArray(data) && setWorkouts(data));
@@ -72,7 +77,7 @@ export default function YourWeekPage() {
       ],
     };
     setSchedule(updated);
-    saveSchedule(updated);
+    persistSchedule(updated);
     setModalOpen(false);
   }
 
@@ -82,7 +87,7 @@ export default function YourWeekPage() {
       [day]: schedule[day].filter((_, i) => i !== index),
     };
     setSchedule(updated);
-    saveSchedule(updated);
+    persistSchedule(updated);
   }
 
   const days = WEEKDAYS.map((label) => ({
