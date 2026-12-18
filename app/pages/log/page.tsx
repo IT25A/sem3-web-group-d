@@ -40,51 +40,72 @@ function loadSession(workoutId: string | null): { workoutName: string; exercises
     return null;
 }
 
+type WorkoutState = {
+    workoutName: string;
+    exercises: LogExercise[];
+    seconds: number;
+    loading: boolean;
+};
+
 function LogPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const workoutId = searchParams.get('workoutId');
 
-    const restored = loadSession(workoutId);
-
-    const [workoutName, setWorkoutName] = useState(restored?.workoutName ?? "Workout");
-    const [exercises, setExercises] = useState<LogExercise[]>(restored?.exercises ?? []);
-    const [seconds, setSeconds] = useState(restored?.seconds ?? 0);
-    const [loading, setLoading] = useState(!restored && !!workoutId);
+    const [state, setState] = useState<WorkoutState>({
+        workoutName: "Workout",
+        exercises: [],
+        seconds: 0,
+        loading: false,
+    });
+    const { workoutName, exercises, seconds, loading } = state;
     const finished = useRef(false);
+    const initialized = useRef(false);
 
     useEffect(() => {
-        if (restored || !workoutId) return;
+        if (initialized.current) return;
+        initialized.current = true;
+
+        const restored = loadSession(workoutId);
+        if (restored) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
+            setState({ workoutName: restored.workoutName, exercises: restored.exercises, seconds: restored.seconds, loading: false });
+            return;
+        }
+
+        if (!workoutId) return;
 
         fetch('/api/workouts')
             .then(r => r.json())
             .then((workouts: { id: number; name: string }[]) => {
                 const w = workouts.find(w => w.id === parseInt(workoutId));
-                if (w) setWorkoutName(w.name);
+                if (w) setState(s => ({ ...s, workoutName: w.name }));
             });
 
         Promise.all([
             fetch(`/api/workouts/${workoutId}`).then(r => r.json()),
             fetch('/api/exercises').then(r => r.json()),
         ]).then(([rows, allExercises]: [{ exerciseId: string; sets: number; reps: number; weight: number | null }[], { id: string; name: string; caloriesPerMinute?: number }[]]) => {
-            setExercises(rows.map(row => ({
-                exerciseId: row.exerciseId,
-                name: allExercises.find(e => e.id === row.exerciseId)?.name ?? row.exerciseId,
-                sets: Array.from({ length: row.sets }, () => ({ done: false })),
-                reps: row.reps,
-                weight: row.weight,
-                caloriesPerMinute: allExercises.find(e => e.id === row.exerciseId)?.caloriesPerMinute,
-            })));
-            setLoading(false);
+            setState(s => ({
+                ...s,
+                exercises: rows.map(row => ({
+                    exerciseId: row.exerciseId,
+                    name: allExercises.find(e => e.id === row.exerciseId)?.name ?? row.exerciseId,
+                    sets: Array.from({ length: row.sets }, () => ({ done: false })),
+                    reps: row.reps,
+                    weight: row.weight,
+                    caloriesPerMinute: allExercises.find(e => e.id === row.exerciseId)?.caloriesPerMinute,
+                })),
+                loading: false,
+            }));
         });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [workoutId]);
 
     useEffect(() => {
         if (loading || exercises.length === 0) return;
         const interval = setInterval(() => {
             if (finished.current) { clearInterval(interval); return; }
-            setSeconds(s => s + 1);
+            setState(s => ({ ...s, seconds: s.seconds + 1 }));
         }, 1000);
         return () => clearInterval(interval);
     }, [loading, exercises.length]);
@@ -97,11 +118,14 @@ function LogPage() {
 
     /** Schaltet einen einzelnen Set einer Übung zwischen erledigt und offen um. */
     function toggleSet(exerciseId: string, setIndex: number) {
-        setExercises(prev => prev.map(ex =>
-            ex.exerciseId === exerciseId
-                ? { ...ex, sets: ex.sets.map((s, i) => i === setIndex ? { done: !s.done } : s) }
-                : ex
-        ));
+        setState(s => ({
+            ...s,
+            exercises: s.exercises.map(ex =>
+                ex.exerciseId === exerciseId
+                    ? { ...ex, sets: ex.sets.map((set, i) => i === setIndex ? { done: !set.done } : set) }
+                    : ex
+            ),
+        }));
     }
 
     /** Speichert das abgeschlossene Workout als Log-Eintrag, löscht die Session und navigiert zurück. */
@@ -161,7 +185,7 @@ function LogPage() {
             <Sidebar />
             <main className="page-content">
                 <div className="w-full max-w-5xl">
-                    <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-start justify-between gap-4 mb-6 flex-wrap">
                         <div>
                             <button onClick={() => router.push('/pages/workouts')}
                                 className="btn btn-secondary btn-sm mb-2">
@@ -177,7 +201,7 @@ function LogPage() {
                         </span>
                     </div>
 
-                    <div className="flex gap-6 items-start">
+                    <div className="flex flex-col-reverse lg:flex-row gap-6 items-start">
                         <div className="flex flex-col gap-4 flex-1">
                             {exercises.map(ex => (
                                 <div key={ex.exerciseId} className={`goal-card rounded-xl border p-4 ${ex.sets.every(s => s.done) ? "opacity-60" : ""}`}>
@@ -203,10 +227,10 @@ function LogPage() {
                             </button>
                         </div>
 
-                        <div className="flex flex-col gap-4 w-56 shrink-0 sticky top-6">
+                        <div className="flex flex-row lg:flex-col gap-4 w-full lg:w-56 shrink-0 lg:sticky lg:top-6">
                             <div className="rounded-xl border p-4 flex flex-col items-center gap-3"
                                 style={{ borderColor: "var(--color-border)", background: "var(--color-surface-raised)" }}>
-                                <p className="text-xs self-start" style={{ color: "var(--color-text-muted)" }}>Fortschritt</p>
+                                <p className="text-xs self-start" style={{ color: "var(--color-text-muted)" }}>Progress</p>
                                 <div className="relative flex items-center justify-center">
                                     <svg viewBox="0 0 80 80" className="w-24 h-24 -rotate-90">
                                         <circle cx="40" cy="40" r="32" fill="none" strokeWidth="8"
@@ -229,9 +253,9 @@ function LogPage() {
 
                             <div className="rounded-xl border p-4"
                                 style={{ borderColor: "var(--color-border)", background: "var(--color-surface-raised)" }}>
-                                <p className="text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>~Kalorien</p>
+                                <p className="text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>~Calories</p>
                                 <p className="text-2xl font-semibold" style={{ color: "var(--color-text-primary)" }}>{estimatedCal}</p>
-                                <p className="text-xs" style={{ color: "var(--color-text-faint)" }}>kcal verbraucht</p>
+                                <p className="text-xs" style={{ color: "var(--color-text-faint)" }}>kcal burned</p>
                                 <p className="text-xs mt-2" style={{ color: "var(--color-text-faint)" }}>{totalCalPerMin} kcal/min</p>
                             </div>
                         </div>

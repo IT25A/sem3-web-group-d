@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Sidebar from "../../components/Sidebar";
 import Modal from "../../components/Modal";
 import Checkbox from "../../components/Checkbox";
-import { TrashIcon, FilterIcon } from "../../components/icons";
+import { TrashIcon, FilterIcon, StarIcon, StarFilledIcon } from "../../components/icons";
 import { useRouter } from "next/navigation";
 
 type WorkoutExercise = {
@@ -246,7 +246,7 @@ export default function WorkoutsPage() {
             </main>
 
             <Modal isOpen={modalOpen} onCloseAction={() => { setModalOpen(false); setEditingId(null); setWorkoutName(""); setExercises([]); }} title={editingId ? "Edit Workout" : "New Workout"}>
-                <div className="flex flex-col gap-5 w-190" style={{ maxHeight: "80vh" }}>
+                <div className="flex flex-col gap-5 w-full sm:w-190">
 
                     <input
                         className="input"
@@ -255,8 +255,8 @@ export default function WorkoutsPage() {
                         onChange={e => setWorkoutName(e.target.value)}
                     />
 
-                    <div className="flex gap-5 min-h-0" style={{ height: "60vh" }}>
-                        <div className="flex flex-col gap-2 flex-1 min-h-0">
+                    <div className="flex flex-col sm:flex-row gap-5 min-h-0" style={{ height: undefined }}>
+                        <div className="flex flex-col gap-2 flex-1 min-h-0" style={{ minHeight: "40vh" }}>
                             <div className="flex items-center gap-2">
                                 <input
                                     className="input flex-1"
@@ -276,7 +276,7 @@ export default function WorkoutsPage() {
                                     aria-label="Show favourites only"
                                     className={`btn btn-md ${showFavOnly ? "btn-primary" : "btn-secondary"}`}
                                 >
-                                    ★
+                                    {showFavOnly ? <StarFilledIcon className="icon" /> : <StarIcon className="icon" />}
                                 </button>
                             </div>
 
@@ -288,7 +288,7 @@ export default function WorkoutsPage() {
                                             Clear all
                                         </button>
                                     )}
-                                    <div className="grid grid-cols-4 gap-4">
+                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                                         <FilterGroup title="Body Part" options={BODY_PARTS} selected={bodyParts} onToggle={toggleBodyPart} />
                                         <FilterGroup title="Difficulty" options={DIFFICULTIES} selected={difficulties} onToggle={toggleDifficulty} />
                                         <FilterGroup title="Category" options={CATEGORIES} selected={categories} onToggle={toggleCategory} />
@@ -314,8 +314,8 @@ export default function WorkoutsPage() {
                             </div>
                         </div>
 
-                        <div className="w-px shrink-0" style={{ background: "var(--color-border)" }} />
-                        <div className="flex flex-col gap-3 w-56 min-h-0">
+                        <div className="hidden sm:block w-px shrink-0" style={{ background: "var(--color-border)" }} />
+                        <div className="flex flex-col gap-3 sm:w-56 min-h-0" style={{ minHeight: "30vh" }}>
                             <p className="text-xs font-semibold uppercase tracking-widest shrink-0" style={{ color: "var(--color-text-muted)" }}>
                                 Added ({exercises.length})
                             </p>

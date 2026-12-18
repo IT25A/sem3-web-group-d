@@ -204,7 +204,7 @@ export default function YourWeekPage() {
                   onClick={addWorkout}
                   disabled={!selectedWorkoutId}
                 >
-                  Add to {selectedDay}
+                  Add
                 </button>
               </div>
             </>

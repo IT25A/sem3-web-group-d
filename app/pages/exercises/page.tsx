@@ -142,7 +142,7 @@ export default function ExercisesPage() {
                         </button>
                     </div>
                 )}
-                <div className="flex gap-8">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
                     <FilterGroup title="Body Part" options={BODY_PARTS} selected={bodyParts} onToggle={toggleBodyPart} />
                     <FilterGroup title="Difficulty" options={DIFFICULTIES} selected={difficulties} onToggle={toggleDifficulty} />
                     <FilterGroup title="Category" options={CATEGORIES} selected={categories} onToggle={toggleCategory} />
