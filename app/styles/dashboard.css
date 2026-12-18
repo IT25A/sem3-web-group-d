@@ -1,0 +1,131 @@
+.dash-content {
+  gap: 20px;
+}
+
+/* Stat cards row */
+.dash-stat-card {
+  @apply rounded-2xl border px-5 py-4 flex items-center gap-4;
+  background: var(--color-surface-raised);
+  border-color: var(--color-border);
+}
+
+.dash-stat-icon {
+  @apply w-9 h-9 rounded-xl flex items-center justify-center shrink-0;
+  background: var(--color-brand-muted);
+  color: var(--color-brand-text);
+}
+
+.dash-stat-label {
+  @apply text-xs whitespace-pre-line leading-tight;
+  color: var(--color-text-muted);
+}
+
+.dash-stat-value {
+  @apply text-3xl font-black tabular-nums leading-none mt-1;
+  color: var(--color-text-primary);
+}
+
+/* Section headers */
+.dash-section-label {
+  @apply text-xs font-bold uppercase tracking-widest;
+  color: var(--color-text-secondary);
+}
+
+.dash-view-all {
+  @apply text-xs font-semibold;
+  color: var(--color-brand-text);
+}
+
+/* Goal cards */
+.dash-goal-card {
+  @apply rounded-2xl border px-4 py-5 flex flex-col items-center gap-3 transition-colors;
+  background: var(--color-surface-raised);
+  border-color: var(--color-border);
+}
+
+.dash-goal-card:hover {
+  border-color: var(--color-brand-border);
+}
+
+.dash-goal-title {
+  @apply text-xs font-semibold leading-snug;
+  color: var(--color-text-primary);
+}
+
+.dash-goal-progress {
+  @apply text-xs tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.dash-goal-empty {
+  @apply col-span-4 rounded-2xl border px-5 py-10 text-center;
+  background: var(--color-surface-raised);
+  border-color: var(--color-border);
+}
+
+.dash-goal-empty-text {
+  @apply text-sm;
+  color: var(--color-text-faint);
+}
+
+/* Skeleton placeholders */
+.dash-goal-skeleton {
+  @apply rounded-2xl border p-5 flex flex-col items-center gap-3;
+  background: var(--color-surface-raised);
+  border-color: var(--color-border);
+}
+
+.dash-skeleton-circle {
+  @apply w-20 h-20 rounded-full animate-pulse;
+  background: var(--color-border);
+}
+
+/* Recent workouts list */
+.dash-workouts-list {
+  @apply rounded-2xl border overflow-hidden;
+  background: var(--color-surface-raised);
+  border-color: var(--color-border);
+}
+
+.dash-workout-skeleton-row {
+  @apply flex items-center gap-4 px-5 py-4;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.dash-workout-skeleton-icon {
+  @apply w-10 h-10 rounded-xl animate-pulse shrink-0;
+  background: var(--color-border);
+}
+
+.dash-workout-icon {
+  @apply w-9 h-9 rounded-xl flex items-center justify-center shrink-0;
+  background: var(--color-brand-muted);
+  color: var(--color-brand-text);
+}
+
+.dash-workout-name {
+  @apply text-sm font-semibold truncate;
+  color: var(--color-text-primary);
+}
+
+.dash-workout-meta {
+  @apply text-xs;
+  color: var(--color-text-muted);
+}
+
+.dash-workout-date {
+  @apply text-xs tabular-nums shrink-0;
+  color: var(--color-text-faint);
+}
+
+.dash-workout-empty-text {
+  @apply text-sm;
+  color: var(--color-text-faint);
+}
+
+/* GoalRing pct label */
+.dash-ring-pct {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}

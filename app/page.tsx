@@ -44,7 +44,7 @@ const cat_color: Record<string, string> = {
   habit:    "#7dd3fc",
 };
 
-const motvation = [
+const motivation = [
   "Every rep counts. Keep pushing.",
   "Consistency beats perfection.",
   "Show up. That's the hardest part.",
@@ -63,7 +63,7 @@ function getGreeting(name: string): string {
 
 /** Returns a random motivational quote. */
 function getMotivation(): string {
-  return motvation[Math.floor(Math.random() * motvation.length)];
+  return motivation[Math.floor(Math.random() * motivation.length)];
 }
 
 /** Formats an ISO date string to a short "DD Mon" display format. */
@@ -97,7 +97,7 @@ function GoalRing({
           style={{ transition: "stroke-dashoffset 0.6s cubic-bezier(0.4,0,0.2,1)" }} />
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">
-        <span style={{ color: pct === 0 ? "var(--color-text-faint)" : color, fontSize: 14, fontWeight: 700, lineHeight: 1 }}>
+        <span className="dash-ring-pct" style={{ color: pct === 0 ? "var(--color-text-faint)" : color }}>
           {pct}%
         </span>
       </div>
@@ -147,42 +147,30 @@ export default function Home() {
   const recentLogs  = logs.slice(0, 5);
 
   const statCards = [
-    { label: "Workouts\nthis week", value: workoutsThisWeek, sub: "last 7 days",   Icon: HistoryIcon  },
-    { label: "Exercises\nlogged",   value: exercisesLogged,  sub: "sets recorded", Icon: TargetIcon   },
-    { label: "Total\nsessions",     value: totalLogs,        sub: "all time",      Icon: DumbbellIcon },
+    { label: "Workouts\nthis week", value: workoutsThisWeek, Icon: HistoryIcon  },
+    { label: "Exercises\nlogged",   value: exercisesLogged,  Icon: TargetIcon   },
+    { label: "Total\nsessions",     value: totalLogs,        Icon: DumbbellIcon },
   ];
 
   return (
     <div className="page">
       <Sidebar />
-      <main className="page-content" style={{ gap: 20 }}>
+      <main className="page-content dash-content">
 
         <div>
           <h1 className="page-title mb-0">{greeting}</h1>
           <p className="page-subtitle mb-0">{motivation}</p>
         </div>
 
-        <div className="w-full grid grid-cols-3 gap-3">
-          {statCards.map(({ label, value, sub, Icon }) => (
-            <div key={label}
-              className="rounded-2xl border px-5 py-4 flex items-center gap-4"
-              style={{ background: "var(--color-surface-raised)", borderColor: "var(--color-border)" }}>
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                style={{ background: "var(--color-brand-muted)", color: "var(--color-brand-text)" }}>
+        <div className="w-full grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {statCards.map(({ label, value, Icon }) => (
+            <div key={label} className="dash-stat-card">
+              <div className="dash-stat-icon">
                 <Icon className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-xs whitespace-pre-line leading-tight"
-                  style={{ color: "var(--color-text-muted)" }}>
-                  {label}
-                </p>
-                <p className="text-3xl font-black tabular-nums leading-none mt-1"
-                  style={{ color: "var(--color-text-primary)" }}>
-                  {loading ? "—" : value}
-                </p>
-                <p className="text-xs" style={{ color: "var(--color-text-faint)" }}>
-                  {sub}
-                </p>
+                <p className="dash-stat-label">{label}</p>
+                <p className="dash-stat-value">{loading ? "—" : value}</p>
               </div>
             </div>
           ))}
@@ -190,34 +178,24 @@ export default function Home() {
 
         <div className="w-full flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-widest"
-              style={{ color: "var(--color-text-secondary)" }}>
-              Active Goals
-            </h2>
-            <Link href="/pages/goals" className="text-xs font-semibold"
-              style={{ color: "var(--color-brand-text)" }}>
-              View all →
-            </Link>
+            <h2 className="dash-section-label">Active Goals</h2>
+            <Link href="/pages/goals" className="dash-view-all">View all →</Link>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {loading
               ? [...Array(4)].map((_, i) => (
-                  <div key={i} className="rounded-2xl border p-5 flex flex-col items-center gap-3"
-                    style={{ background: "var(--color-surface-raised)", borderColor: "var(--color-border)" }}>
-                    <div className="w-20 h-20 rounded-full animate-pulse"
-                      style={{ background: "var(--color-border)" }} />
+                  <div key={i} className="dash-goal-skeleton">
+                    <div className="dash-skeleton-circle" />
                     <SkeletonRect w="80%" h={10} />
                     <SkeletonRect w="60%" h={9} />
                   </div>
                 ))
               : topGoals.length === 0
                 ? (
-                  <div className="col-span-4 rounded-2xl border px-5 py-10 text-center"
-                    style={{ background: "var(--color-surface-raised)", borderColor: "var(--color-border)" }}>
-                    <p className="text-sm" style={{ color: "var(--color-text-faint)" }}>No active goals yet.</p>
-                    <Link href="/pages/goals" className="text-xs font-semibold mt-2 inline-block"
-                      style={{ color: "var(--color-brand-text)" }}>
+                  <div className="dash-goal-empty">
+                    <p className="dash-goal-empty-text">No active goals yet.</p>
+                    <Link href="/pages/goals" className="dash-view-all mt-2 inline-block">
                       Add a goal →
                     </Link>
                   </div>
@@ -228,19 +206,11 @@ export default function Home() {
                       : 0;
                     const color = cat_color[goal.category] ?? "var(--color-brand-text)";
                     return (
-                      <Link key={goal.id} href="/pages/goals"
-                        className="rounded-2xl border px-4 py-5 flex flex-col items-center gap-3 transition-colors"
-                        style={{ background: "var(--color-surface-raised)", borderColor: "var(--color-border)" }}
-                        onMouseEnter={e => (e.currentTarget.style.borderColor = "var(--color-brand-border)")}
-                        onMouseLeave={e => (e.currentTarget.style.borderColor = "var(--color-border)")}>
+                      <Link key={goal.id} href="/pages/goals" className="dash-goal-card">
                         <GoalRing pct={pct} color={color} size={80} strokeWidth={7} />
                         <div className="flex flex-col items-center gap-1 w-full text-center">
-                          <span className="text-xs font-semibold leading-snug"
-                            style={{ color: "var(--color-text-primary)" }}>
-                            {goal.title}
-                          </span>
-                          <span className="text-xs tabular-nums"
-                            style={{ color: "var(--color-text-muted)" }}>
+                          <span className="dash-goal-title">{goal.title}</span>
+                          <span className="dash-goal-progress">
                             {goal.currentValue} / {goal.targetValue} {goal.unit}
                           </span>
                           <span className={`goal-badge-${goal.category} text-xs font-semibold px-2 py-0.5 rounded-full border mt-0.5`}>
@@ -256,24 +226,15 @@ export default function Home() {
 
         <div className="w-full">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-xs font-bold uppercase tracking-widest"
-              style={{ color: "var(--color-text-secondary)" }}>
-              Recent Workouts
-            </h2>
-            <Link href="/pages/history" className="text-xs font-semibold"
-              style={{ color: "var(--color-brand-text)" }}>
-              View all →
-            </Link>
+            <h2 className="dash-section-label">Recent Workouts</h2>
+            <Link href="/pages/history" className="dash-view-all">View all →</Link>
           </div>
 
-          <div className="rounded-2xl border overflow-hidden"
-            style={{ background: "var(--color-surface-raised)", borderColor: "var(--color-border)" }}>
+          <div className="dash-workouts-list">
             {loading
               ? [...Array(3)].map((_, i) => (
-                  <div key={i} className="flex items-center gap-4 px-5 py-4"
-                    style={{ borderBottom: "1px solid var(--color-border-subtle)" }}>
-                    <div className="w-10 h-10 rounded-xl animate-pulse shrink-0"
-                      style={{ background: "var(--color-border)" }} />
+                  <div key={i} className="dash-workout-skeleton-row">
+                    <div className="dash-workout-skeleton-icon" />
                     <div className="flex-1 flex flex-col gap-2">
                       <SkeletonRect w="40%" h={12} />
                       <SkeletonRect w="25%" h={10} />
@@ -284,9 +245,7 @@ export default function Home() {
               : recentLogs.length === 0
                 ? (
                   <div className="px-5 py-12 text-center">
-                    <p className="text-sm" style={{ color: "var(--color-text-faint)" }}>
-                      No workouts recorded yet.
-                    </p>
+                    <p className="dash-workout-empty-text">No workouts recorded yet.</p>
                   </div>
                 )
                 : recentLogs.map((log, idx) => {
@@ -294,28 +253,19 @@ export default function Home() {
                     const totalSets = exercises.reduce((s, e) => s + (e.sets ?? 0), 0);
                     return (
                       <Link key={log.id} href={log.workoutId ? `/pages/workouts/${log.workoutId}` : "/pages/workouts"}
-                        className="flex items-center gap-4 px-5 py-3.5 transition-colors"
-                        style={{ borderBottom: idx < recentLogs.length - 1 ? "1px solid var(--color-border-subtle)" : "none" }}
-                        onMouseEnter={e => (e.currentTarget.style.background = "var(--color-surface-sunken)")}
-                        onMouseLeave={e => (e.currentTarget.style.background = "")}>
-                        <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                          style={{ background: "var(--color-brand-muted)", color: "var(--color-brand-text)" }}>
+                        className="flex items-center gap-4 px-5 py-3.5 transition-colors hover:[background:var(--color-surface-sunken)]"
+                        style={{ borderBottom: idx < recentLogs.length - 1 ? "1px solid var(--color-border-subtle)" : "none" }}>
+                        <div className="dash-workout-icon">
                           <DumbbellIcon className="w-4 h-4" />
                         </div>
                         <div className="flex flex-col gap-0.5 flex-1 min-w-0">
-                          <span className="text-sm font-semibold truncate"
-                            style={{ color: "var(--color-text-primary)" }}>
-                            {log.workoutName}
-                          </span>
-                          <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>
+                          <span className="dash-workout-name">{log.workoutName}</span>
+                          <span className="dash-workout-meta">
                             {exercises.length} exercise{exercises.length !== 1 ? "s" : ""}
                             {totalSets > 0 && <> · {totalSets} sets</>}
                           </span>
                         </div>
-                        <span className="text-xs tabular-nums shrink-0"
-                          style={{ color: "var(--color-text-faint)" }}>
-                          {formatDate(log.completedAt)}
-                        </span>
+                        <span className="dash-workout-date">{formatDate(log.completedAt)}</span>
                       </Link>
                     );
                   })
