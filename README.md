@@ -1,38 +1,72 @@
-# sem3-web-group-d
+<div align="center">
+  <img src="public/logo.png" width="100" alt="RepLog Logo">
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+  # RepLog
+
+  **Log your fitness journey — workouts, exercises, and goals in one place.**
+
+  ![Next.js](https://img.shields.io/badge/node-%3E%3D24-green)
+  ![Stack](https://img.shields.io/badge/stack-Next.js%20%2B%20SQLite-blueviolet)
+  ![TypeScript](https://img.shields.io/badge/language-TypeScript-blue)
+</div>
+
+---
+
+## Features
+
+- **Dashboard** — Weekly stats, active goal rings, and recent workout history at a glance
+- **Exercise Library** — Browse 100 exercises, filterable by body part, difficulty, category, and equipment
+- **Workouts** — Build and manage reusable workout templates with sets, reps, and weight
+- **Week Schedule** — Plan your training week by assigning workouts to specific days
+- **Goals** — Set goals with targets and deadlines
+- **History** — Review all past workout sessions
+- **Profile** — Manage your personal metrics and avatar
+
+---
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) v24 or higher
+- [npm](https://www.npmjs.com/)
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Run the app
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open your browser at **http://localhost:3000/**
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The SQLite database (`replog.db`) is created automatically on first run.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Command         | Description                            |
+|-----------------|----------------------------------------|
+| `npm run dev`   | Start the development server           |
+| `npm run build` | Build the app for production           |
+| `npm start`     | Start the production server            |
+| `npm run lint`  | Run ESLint                             |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Tech Stack
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Layer        | Technology                        |
+|--------------|-----------------------------------|
+| Framework    | Next.js 16 (App Router)           |
+| Language     | TypeScript                        |
+| Styling      | Tailwind CSS                      |
+| Database     | SQLite via better-sqlite3         |
+| Auth         | bcryptjs                          |
+| Build Tool   | Turbopack                         |
