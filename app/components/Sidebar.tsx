@@ -56,8 +56,8 @@ export default function Sidebar() {
           />
           <h2 className="sidebar-title">RepLog</h2>
         </div>
-        <nav className="sidebar-nav">
-          <div className="sidebar-links">
+        <nav className="flex flex-col justify-between p-4 flex-1">
+          <div className="flex flex-col gap-2">
             {[
               { href: "/", label: "Dashboard", Icon: HomeIcon },
               { href: "/pages/exercises", label: "Exercises", Icon: DumbbellIcon },
@@ -75,7 +75,7 @@ export default function Sidebar() {
               </div>
             ))}
           </div>
-          <div className="sidebar-footer">
+          <div className="flex gap-2">
             {navLink("/pages/profile", "", "btn-sidebar btn-sidebar-footer", UserIcon)}
             <button onClick={toggle} className="btn-sidebar btn-sidebar-footer" aria-label="Toggle theme">
               {theme === "dark" ? <DarkModeIcon className="icon" /> : <LightModeIcon className="icon" />}

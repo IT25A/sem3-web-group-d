@@ -81,18 +81,18 @@ function ExerciseDetailPage() {
         <div className="page">
             <Sidebar />
             <main className="page-content">
-                <div className="exercise-detail-container">
+                <div className="w-full max-w-4xl">
                     <button onClick={() => router.back()} className="btn btn-sm btn-secondary">
                         ← Back
                     </button>
-                    <div className="exercise-detail-header">
+                    <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
                         <div>
                             <h1 className="page-title mt-4">{exercise.name}</h1>
                             <p className="exercise-detail-meta">
                                 {exercise.bodyPart} · {exercise.target} · {exercise.equipment}
                             </p>
                         </div>
-                        <div className="exercise-detail-badges">
+                        <div className="flex items-center gap-2 shrink-0 mt-6">
                             <span className={`exercises-difficulty-badge ${DIFFICULTY_COLORS[exercise.difficulty] ?? ""}`}>
                                 {exercise.difficulty}
                             </span>
@@ -106,8 +106,8 @@ function ExerciseDetailPage() {
                         </div>
                     </div>
 
-                    <div className="exercise-detail-layout">
-                        <div className="exercise-detail-main">
+                    <div className="flex flex-col gap-4 items-start md:flex-row">
+                        <div className="flex-1 flex flex-col gap-4">
 
                             {exercise.description && (
                                 <div className="exercise-detail-card">
@@ -119,9 +119,9 @@ function ExerciseDetailPage() {
                             {exercise.instructions && exercise.instructions.length > 0 && (
                                 <div className="exercise-detail-card">
                                     <p className="exercise-detail-card-title-mb3">Instructions</p>
-                                    <ol className="exercise-detail-instructions">
+                                    <ol className="flex flex-col gap-3">
                                         {exercise.instructions.map((step, i) => (
-                                            <li key={i} className="exercise-detail-step">
+                                            <li key={i} className="flex gap-3">
                                                 <span className="exercise-detail-step-number">{i + 1}</span>
                                                 <span className="exercise-detail-text">{step}</span>
                                             </li>
@@ -133,7 +133,7 @@ function ExerciseDetailPage() {
                             {exercise.tips && exercise.tips.length > 0 && (
                                 <div className="exercise-detail-card">
                                     <p className="exercise-detail-card-title-mb3">Tips</p>
-                                    <ul className="exercise-detail-tips">
+                                    <ul className="flex flex-col gap-2">
                                         {exercise.tips.map((tip, i) => (
                                             <li key={i} className="exercise-detail-tip">
                                                 <span className="exercise-detail-tip-bullet">•</span>
@@ -145,7 +145,7 @@ function ExerciseDetailPage() {
                             )}
                         </div>
 
-                        <div className="exercise-detail-sidebar">
+                        <div className="w-full shrink-0 flex flex-col gap-4 md:w-56 md:sticky md:top-6">
 
                             <div className="exercise-detail-stat-card">
                                 <p className="exercise-detail-card-title">Stats</p>
@@ -191,7 +191,7 @@ function ExerciseDetailPage() {
                             {allPrimary.length > 0 && (
                                 <div className="exercise-detail-card">
                                     <p className="exercise-detail-card-title">Primary Muscles</p>
-                                    <div className="exercise-detail-muscle-tags">
+                                    <div className="flex flex-wrap gap-1.5">
                                         {allPrimary.map(m => (
                                             <span key={m.group} className="exercise-detail-muscle-tag">{m.group}</span>
                                         ))}
@@ -202,7 +202,7 @@ function ExerciseDetailPage() {
                             {allSecondary.length > 0 && (
                                 <div className="exercise-detail-card">
                                     <p className="exercise-detail-card-title">Secondary Muscles</p>
-                                    <div className="exercise-detail-muscle-tags">
+                                    <div className="flex flex-wrap gap-1.5">
                                         {allSecondary.map(m => (
                                             <span key={m.group} className="exercise-detail-muscle-tag">{m.group}</span>
                                         ))}

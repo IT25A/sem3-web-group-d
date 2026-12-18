@@ -38,10 +38,6 @@
   @apply pt-2 text-3xl font-semibold;
   color: var(--color-text-primary);
 }
-.sidebar-nav   { @apply flex flex-col justify-between p-4 flex-1; }
-.sidebar-links { @apply flex flex-col gap-2; }
-.sidebar-footer { @apply flex gap-2; }
-
 .btn-sidebar {
   @apply px-3 py-2 rounded-lg cursor-pointer flex items-center gap-4;
   transition: background-color 150ms ease-out, border-color 150ms ease-out, transform 150ms ease-out;

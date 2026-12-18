@@ -1,7 +1,4 @@
 /* ─── Exercises page ─────────────────────────────────────────────────────────── */
-.exercises-search-bar {
-  @apply flex items-center gap-2 mb-6 w-full max-w-md;
-}
 .exercises-search-input {
   @apply flex-1 rounded-lg border px-4 py-2 text-sm focus:outline-none;
   background: var(--color-surface-raised);
@@ -42,9 +39,6 @@
   &:last-child { @apply rounded-b-xl; }
   &:active { transform: scale(0.99); }
 }
-.exercises-row-info {
-  @apply flex flex-col gap-0.5;
-}
 .exercises-row-name {
   @apply text-sm font-medium;
   color: var(--color-text-primary);
@@ -72,12 +66,6 @@
 }
 
 /* ─── Exercise detail page ───────────────────────────────────────────────────── */
-.exercise-detail-container {
-  @apply w-full max-w-4xl;
-}
-.exercise-detail-header {
-  @apply flex flex-wrap items-start justify-between gap-4 mb-6;
-}
 .exercise-detail-back {
   @apply text-xs mb-2 flex items-center gap-1 cursor-pointer;
   color: var(--color-text-muted);
@@ -85,15 +73,6 @@
 .exercise-detail-meta {
   @apply text-sm;
   color: var(--color-text-muted);
-}
-.exercise-detail-badges {
-  @apply flex items-center gap-2 shrink-0 mt-6;
-}
-.exercise-detail-layout {
-  @apply flex flex-col gap-4 items-start md:flex-row;
-}
-.exercise-detail-main {
-  @apply flex-1 flex flex-col gap-4;
 }
 .exercise-detail-card {
   @apply rounded-xl border p-4;
@@ -112,19 +91,10 @@
   @apply text-sm leading-relaxed;
   color: var(--color-text-secondary);
 }
-.exercise-detail-instructions {
-  @apply flex flex-col gap-3;
-}
-.exercise-detail-step {
-  @apply flex gap-3;
-}
 .exercise-detail-step-number {
   @apply shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold;
   background: var(--color-brand-muted);
   color: var(--color-brand-text);
-}
-.exercise-detail-tips {
-  @apply flex flex-col gap-2;
 }
 .exercise-detail-tip {
   @apply flex gap-2 text-sm leading-relaxed;
@@ -132,9 +102,6 @@
 }
 .exercise-detail-tip-bullet {
   color: var(--color-text-muted);
-}
-.exercise-detail-sidebar {
-  @apply w-full shrink-0 flex flex-col gap-4 md:w-56 md:sticky md:top-6;
 }
 .exercise-detail-stat-card {
   @apply rounded-xl border p-4 flex flex-col gap-3;
@@ -156,9 +123,6 @@
 .exercise-detail-stat-value-capitalize {
   @apply text-xl font-medium capitalize;
   color: var(--color-text-primary);
-}
-.exercise-detail-muscle-tags {
-  @apply flex flex-wrap gap-1.5;
 }
 .exercise-detail-muscle-tag {
   @apply text-xs px-2 py-0.5 rounded-full border;

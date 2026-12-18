@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 
 type ModalProps = {
     isOpen: boolean;
@@ -27,13 +27,13 @@ export default function Modal({ isOpen, onCloseAction, title, children }: ModalP
             aria-labelledby={title ? 'modal-title' : undefined}
         >
             <div
-                className="absolute inset-0 bg-black/50 dark:bg-black/70"
+                className="absolute inset-0 bg-(--color-surface-overlay)"
                 onClick={onCloseAction}
             />
-            <div className="relative z-10 w-full sm:w-fit min-w-0 sm:min-w-72 max-w-full sm:max-w-[90vw] max-h-[95dvh] sm:max-h-[90vh] mx-2 sm:mx-0 rounded-2xl bg-white dark:bg-gray-800 shadow-xl flex flex-col overflow-hidden">
-                <div className="flex items-center justify-between px-4 sm:px-6 pt-4 sm:pt-5 pb-3 border-b border-gray-100 dark:border-gray-700 shrink-0">
+            <div className="relative z-10 w-full sm:w-fit min-w-0 sm:min-w-72 max-w-full sm:max-w-[90vw] max-h-[95dvh] sm:max-h-[90vh] mx-2 sm:mx-0 rounded-2xl bg-surface-raised shadow-xl flex flex-col overflow-hidden">
+                <div className="flex items-center justify-between px-4 sm:px-6 pt-4 sm:pt-5 pb-3 border-b border-border-subtle shrink-0">
                     {title && (
-                        <h2 id="modal-title" className="text-lg font-semibold text-gray-900 dark:text-white">
+                        <h2 id="modal-title" className="text-lg font-semibold text-text-primary">
                             {title}
                         </h2>
                     )}
@@ -47,7 +47,7 @@ export default function Modal({ isOpen, onCloseAction, title, children }: ModalP
                         </svg>
                     </button>
                 </div>
-                <div className="px-4 sm:px-6 py-4 sm:py-5 text-gray-700 dark:text-gray-300 overflow-y-auto">
+                <div className="px-4 sm:px-6 py-4 sm:py-5 text-text-secondary overflow-y-auto">
                     {children}
                 </div>
             </div>

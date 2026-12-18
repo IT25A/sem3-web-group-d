@@ -303,7 +303,7 @@ export default function WorkoutsPage() {
                                 ) : (
                                     filteredExercises.map(e => (
                                         <button key={e.id} onClick={() => addExercise(e)}
-                                            className="flex items-center justify-between px-4 py-2.5 text-sm text-left transition-colors shrink-0"
+                                            className="flex items-center justify-between hover:scale-95 active:scale-90 px-4 py-2.5 text-sm text-left transition shrink-0"
                                             onMouseEnter={ev => (ev.currentTarget.style.background = "var(--color-surface-sunken)")}
                                             onMouseLeave={ev => (ev.currentTarget.style.background = "")}>
                                             <span className="font-medium" style={{ color: "var(--color-text-primary)" }}>{e.name}</span>

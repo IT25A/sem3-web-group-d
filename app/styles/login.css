@@ -2,9 +2,6 @@
   @apply min-h-screen flex flex-col items-center justify-center px-4 py-12;
   background: var(--color-surface-page);
 }
-.login-header {
-  @apply mb-8 flex flex-col items-center gap-1;
-}
 .login-header-title {
   @apply text-3xl font-semibold tracking-tight my-4;
   color: var(--color-text-primary);
@@ -46,9 +43,6 @@
     translate: 100% 0;
   }
 }
-.login-form {
-  @apply p-6 flex flex-col gap-4;
-}
 .login-form-panel {
   @apply grid opacity-0;
   grid-template-rows: 0fr;
@@ -57,12 +51,6 @@
 .login-form-panel-active {
   grid-template-rows: 1fr;
   opacity: 1;
-}
-.login-form-panel-inner {
-  @apply flex flex-col gap-4 overflow-hidden;
-}
-.login-field {
-  @apply flex flex-col gap-1;
 }
 .login-field-label {
   @apply text-sm font-medium;
@@ -74,9 +62,6 @@
 .login-field-error {
   @apply text-xs;
   color: #ef4444;
-}
-.login-divider {
-  @apply flex items-center gap-3 my-1;
 }
 .login-divider-line {
   @apply flex-1 h-px;

@@ -153,7 +153,7 @@ export default function ExercisesPage() {
                 <h1 className="page-title">Exercises</h1>
                 <p className="page-subtitle">Browse and manage exercises here.</p>
 
-                <div className="exercises-search-bar">
+                <div className="flex items-center gap-2 mb-6 w-full max-w-md">
                     <input
                         type="text"
                         placeholder="Search exercises..."
@@ -191,7 +191,7 @@ export default function ExercisesPage() {
                                 filtered.map((ex) => (
                                     <div key={ex.id} onClick={() => router.push(`/pages/exercises/${ex.id}`)}
                                         className="exercises-row">
-                                        <div className="exercises-row-info">
+                                        <div className="flex flex-col gap-0.5">
                                             <span className="exercises-row-name">{ex.name}</span>
                                             <span className="exercises-row-meta">
                                                 {ex.bodyPart} · {ex.target} · {ex.equipment}

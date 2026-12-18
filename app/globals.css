@@ -9,99 +9,67 @@
 
 @variant dark (&:where(.dark, .dark *));
 
-/* ─── Design tokens ──────────────────────────────────────────────────────────
-   Semantic CSS variables for the RepLog colour system.
-   Light values are defined here; dark overrides live in the dark block below.
-
-   Brand (indigo):
-     --color-brand            primary action fill
-     --color-brand-hover      hovered primary fill
-     --color-brand-muted      tinted surface / selected state
-     --color-brand-text       brand-coloured foreground on neutral ground
-     --color-brand-border     brand-coloured border / underline indicator
-
-   Surface (structural layers, lightest → deepest):
-     --color-surface-page     overall page background  (zinc-50 / gray-900)
-     --color-surface-raised   card / panel / sidebar   (white  / gray-800)
-     --color-surface-sunken   input / row hover tint   (gray-50 / gray-700)
-     --color-surface-overlay  modal scrim background   (black at opacity)
-
-   Border:
-     --color-border           default border           (gray-200 / gray-700)
-     --color-border-subtle    hairline divider          (gray-100 / gray-700)
-
-   Text:
-     --color-text-primary     headings / body          (gray-900 / white)
-     --color-text-secondary   labels / metadata        (gray-700 / gray-300)
-     --color-text-muted       placeholders / captions  (gray-500 / gray-400)
-     --color-text-faint       empty-state dashes       (gray-300 / gray-600)
-
-   Focus ring:
-     --color-ring             indigo-500 (same light/dark)
-   ─────────────────────────────────────────────────────────────────────────── */
-
+/* ─── Design tokens ─────────────────────────────────────*/
 :root {
-  /* legacy aliases kept for backward compatibility */
   --background: #ffffff;
   --foreground: #171717;
 
   /* brand */
-  --color-brand:        #4f46e5; /* indigo-600 */
-  --color-brand-hover:  #4338ca; /* indigo-700 */
-  --color-brand-muted:  #e0e7ff; /* indigo-100 */
-  --color-brand-text:   #4f46e5; /* indigo-600 */
-  --color-brand-border: #4f46e5; /* indigo-600 */
+  --color-brand:        #4f46e5;
+  --color-brand-hover:  #4338ca;
+  --color-brand-muted:  #e0e7ff;
+  --color-brand-text:   #4f46e5;
+  --color-brand-border: #4f46e5;
 
   /* surface */
-  --color-surface-page:    #fafafa; /* zinc-50  */
-  --color-surface-raised:  #ffffff; /* white    */
-  --color-surface-sunken:  #f9fafb; /* gray-50  */
+  --color-surface-page:    #fafafa;
+  --color-surface-raised:  #ffffff;
+  --color-surface-sunken:  #f9fafb;
   --color-surface-overlay: rgb(0 0 0 / 0.5);
 
   /* border */
-  --color-border:        #e5e7eb; /* gray-200 */
-  --color-border-subtle: #f3f4f6; /* gray-100 */
+  --color-border:        #e5e7eb;
+  --color-border-subtle: #f3f4f6;
 
   /* text */
-  --color-text-primary:   #111827; /* gray-900 */
-  --color-text-secondary: #374151; /* gray-700 */
-  --color-text-muted:     #6b7280; /* gray-500 */
-  --color-text-faint:     #d1d5db; /* gray-300 */
+  --color-text-primary:   #111827;
+  --color-text-secondary: #374151;
+  --color-text-muted:     #6b7280;
+  --color-text-faint:     #d1d5db;
   --color-text-destructive: #ff0000;
 
   /* focus ring */
-  --color-ring: #6366f1; /* indigo-500 */
+  --color-ring: #6366f1;
 }
 
 .dark {
-    /* legacy aliases */
     --background: #0a0a0a;
     --foreground: #ededed;
 
     /* brand */
-    --color-brand:        #4f46e5; /* indigo-700 */
-    --color-brand-hover:  #372aac; /* indigo-800 */
-    --color-brand-muted:  rgba(99 102 241 / 0.15); /* indigo-900/60 approx */
-    --color-brand-text:   #818cf8; /* indigo-400 */
-    --color-brand-border: #818cf8; /* indigo-400 */
+    --color-brand:        #4f46e5;
+    --color-brand-hover:  #372aac;
+    --color-brand-muted:  rgba(99 102 241 / 0.15);
+    --color-brand-text:   #818cf8;
+    --color-brand-border: #818cf8;
 
     /* surface */
-    --color-surface-page:    #111827; /* gray-900  */
-    --color-surface-raised:  #1f2937; /* gray-800  */
-    --color-surface-sunken:  #374151; /* gray-700  */
+    --color-surface-page:    #111827;
+    --color-surface-raised:  #1f2937;
+    --color-surface-sunken:  #374151;
     --color-surface-overlay: rgb(0 0 0 / 0.7);
 
     /* border */
-    --color-border:        #374151; /* gray-700 */
-    --color-border-subtle: #374151; /* gray-700 */
+    --color-border:        #374151;
+    --color-border-subtle: #374151;
 
     /* text */
     --color-text-primary:   #ffffff;
-    --color-text-secondary: #d1d5db; /* gray-300 */
-    --color-text-muted:     #9ca3af; /* gray-400 */
-    --color-text-faint:     #4b5563; /* gray-600 */
+    --color-text-secondary: #d1d5db;
+    --color-text-muted:     #9ca3af;
+    --color-text-faint:     #4b5563;
 
-    /* focus ring (unchanged) */
+    /* focus ring */
     --color-ring: #6366f1;
 }
 
@@ -109,7 +77,6 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  /* expose tokens to Tailwind's --color-* namespace */
   --color-brand:              var(--color-brand);
   --color-brand-hover:        var(--color-brand-hover);
   --color-brand-muted:        var(--color-brand-muted);
@@ -134,17 +101,7 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* ─── Button system ──────────────────────────────────────────────────────────
-   Usage:
-     <button class="btn btn-primary">Save</button>
-     <button class="btn btn-secondary">Cancel</button>
-     <button class="btn btn-ghost">Clear all</button>
-     <button class="btn btn-destructive">Delete</button>
-     <button class="btn btn-icon" aria-label="…"><Icon /></button>
-     Size modifiers: btn-sm  btn-lg  (default = md)
-     Width: add w-full for a full-width primary action
-     State: disabled attribute is styled automatically
-   ─────────────────────────────────────────────────────────────────────────── */
+/* ─── Buttons ──────────────────────────── */
 @layer components {
   .btn {
     @apply inline-flex items-center justify-center gap-2
@@ -162,7 +119,7 @@ body {
     }
   }
 
-  /* Primary — brand fill */
+  /* Primary */
   .btn-primary {
     background: var(--color-brand);
     color: #fff;
@@ -173,7 +130,7 @@ body {
     &:active { opacity: 0.9; }
   }
 
-  /* Secondary — bordered, surface fill */
+  /* Secondary */
   .btn-secondary {
     background: var(--color-surface-raised);
     color: var(--color-text-secondary);
@@ -185,7 +142,7 @@ body {
     &:active { opacity: 0.8; }
   }
 
-  /* Ghost — no border, subtle hover */
+  /* Ghost */
   .btn-ghost {
     background: transparent;
     color: var(--color-text-muted);
@@ -196,7 +153,7 @@ body {
     &:active { opacity: 0.8; }
   }
 
-  /* Ghost-indigo — text-only link-style action */
+  /* Ghost-indigo */
   .btn-ghost-indigo {
     background: transparent;
     color: var(--color-brand-text);
@@ -207,7 +164,7 @@ body {
     &:hover { text-decoration: underline; }
   }
 
-  /* Icon — square, bordered, for icon-only actions */
+  /* Icon */
   .btn-icon {
     background: transparent;
     color: var(--color-text-primary);
@@ -224,7 +181,7 @@ body {
     &:active { opacity: 0.8; }
   }
 
-  /* ── Size modifiers ─────────────────────────────────────────────────────── */
+  /* ── Size modifiers ─────────────────────────── */
   .btn-sm {
     @apply text-xs px-3 py-1.5 gap-1.5;
   }
@@ -241,9 +198,7 @@ body {
   color: inherit;
 }
 
-/* ─── Form inputs ────────────────────────────────────────────────────────────
-   Usage: <input className="input" />  <select className="input" />
-   ─────────────────────────────────────────────────────────────────────────── */
+/* ─── Form inputs ─────────────────────────────── */
 @layer components {
   .input {
     @apply w-full rounded-lg border px-4 py-2 text-sm focus:outline-none;

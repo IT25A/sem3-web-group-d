@@ -43,7 +43,7 @@ function FieldRow({
     autoComplete?: string;
 }) {
     return (
-        <div className="login-field">
+        <div className="flex flex-col gap-1">
             <label htmlFor={id} className="login-field-label">
                 {label}
             </label>
@@ -65,7 +65,7 @@ function FieldRow({
 
 function Divider({ label }: { label: string }) {
     return (
-        <div className="login-divider">
+        <div className="flex items-center gap-3 my-1">
             <div className="login-divider-line" />
             <span className="login-divider-label">{label}</span>
             <div className="login-divider-line" />
@@ -178,7 +178,7 @@ export default function LoginPage() {
 
     return (
         <div className="login-page">
-            <div className="login-header">
+            <div className="mb-8 flex flex-col items-center gap-1">
                 <Image
                     src="/logo.png"
                     alt="logo"
@@ -206,10 +206,10 @@ export default function LoginPage() {
                 </div>
 
                 {/* Form */}
-                <form onSubmit={handleSubmit} noValidate className="login-form">
+                <form onSubmit={handleSubmit} noValidate className="p-6 flex flex-col gap-4">
                     {/* Sign-in fields */}
                     <div className={`login-form-panel${tab === "signin" ? " login-form-panel-active" : ""}`} inert={tab !== "signin" || undefined}>
-                        <div className="login-form-panel-inner">
+                        <div className="flex flex-col gap-4 overflow-hidden">
                             <FieldRow
                                 label="Email"
                                 id={id("si-email")}
@@ -235,7 +235,7 @@ export default function LoginPage() {
 
                     {/* Sign-up fields */}
                     <div className={`login-form-panel${tab === "signup" ? " login-form-panel-active" : ""}`} inert={tab !== "signup" || undefined}>
-                        <div className="login-form-panel-inner">
+                        <div className="flex flex-col gap-4 overflow-hidden">
                             <FieldRow
                                 label="Name"
                                 id={id("su-name")}
